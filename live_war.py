@@ -739,7 +739,7 @@ def job_activity(state, clan):
     rows = []
     for t, rec in act.items():
         days = (NOW - datetime.datetime.fromisoformat(rec["since"])).total_seconds() / 86400
-        if days >= 7 and rec.get("role", "member") == "member":    # elders+ are exempt
+        if days >= 7 and rec.get("role", "member") in ("member", "admin"):   # co-leaders and leader exempt
             rows.append((days, rec["name"]))
     rows.sort(reverse=True)
     inactive = [f"**{n}** \u2014 inactive {int(d)} days" for d, n in rows]
