@@ -547,6 +547,28 @@ def job_activity(state, clan):
     print("Posted leader report.")
 
 
+# ================================================================ avatar
+AVATAR_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo_white.png")
+AVATAR_VERSION = "white-1"
+
+
+def job_avatar(state):
+    """Give every webhook the white-background logo (once per webhook)."""
+    import base64
+    done = state.setdefault("avatars", {})
+    hooks = {n: os.environ.get(n, "").strip() for n in
+             ("WAR_WEBHOOK", "RULES_WEBHOOK", "LOG_WEBHOOK", "DONO_WEBHOOK", "LEADER_WEBHOOK")}
+    img = None
+    for name, url in hooks.items():
+        if not url or done.get(name) == AVATAR_VERSION:
+            continue
+        if img is None:
+            img = "data:image/png;base64," + base64.b64encode(open(AVATAR_FILE, "rb").read()).decode()
+        http(url, "PATCH", {"avatar": img})
+        done[name] = AVATAR_VERSION
+        print(f"Set avatar on {name}.")
+
+
 # ================================================================ main
 def main():
     try:
@@ -560,7 +582,7 @@ def main():
     clan = coc(f"/clans/{q(CLAN_TAG)}")
     for job in (lambda: job_war(state, clan), lambda: job_members(state, clan),
                 lambda: job_donations(state, clan), lambda: job_raid(state),
-                lambda: job_activity(state, clan)):
+                lambda: job_activity(state, clan), lambda: job_avatar(state)):
         try:                                   # one broken feature never stops the others
             job()
         except SystemExit:
