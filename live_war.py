@@ -205,14 +205,11 @@ def prep_embeds(war, is_cwl):
     e.update({
         "title": "Preparation Day",
         "description": f"War found! Battle day starts {rel(war['startTime'])}.\n"
-                       f"Scout the enemy, set your war base, and plan your hits.",
+                       f"Set your war base and scout the enemy.",
         "color": YELLOW,
         "fields": [
             {"name": "Matchup", "value": f"{size} v {size}", "inline": True},
             {"name": "Enemy clan", "value": f"Level {them.get('clanLevel', '?')}", "inline": True},
-            {"name": "Attacks each", "value": str(per_member(war)), "inline": True},
-            {"name": "Our lineup", "value": th_mix(th_us), "inline": False},
-            {"name": "Their lineup", "value": th_mix(th_them), "inline": False},
         ],
         "footer": footer("prep day"),
         "timestamp": NOW.isoformat(),
@@ -249,7 +246,7 @@ def battle_embeds(war, is_cwl):
     for m in sorted(us.get("members", []), key=lambda m: m.get("mapPosition", 0)):
         n = per - len(m.get("attacks", []) or [])
         if n > 0:
-            left.append(f"`#{m['mapPosition']:>2}` {m['name']} (TH{m.get('townhallLevel', '?')}) \u2014 {n} left")
+            left.append(f"{m['name']} ({n})")
 
     e = header(war, is_cwl)
     e.update({
@@ -257,13 +254,9 @@ def battle_embeds(war, is_cwl):
         "description": f"**{status}**{margin_txt} \u2022 ends {rel(war['endTime'])}",
         "color": color,
         "fields": score_fields(war) + [
-            {"name": "Attacks", "value": f"Us: {used} / {total}\nThem: {them.get('attacks', 0)} / {total}", "inline": True},
-            {"name": "Our hits", "value": f"Triples: **{breakdown[3]}** \u2022 2-star: **{breakdown[2]}** \u2022 "
-                                          f"1-star: **{breakdown[1]}** \u2022 Fails: **{breakdown[0]}**", "inline": False},
-            {"name": f"Open targets ({len(open_targets)})",
-             "value": clip("\n".join(open_targets) or "Every base is 3-starred!"), "inline": True},
+            {"name": "Attacks used", "value": f"{used} / {total}", "inline": True},
             {"name": f"Still need to attack ({len(left)})",
-             "value": clip("\n".join(left) or "Everyone has attacked!"), "inline": True},
+             "value": clip(", ".join(left) or "Everyone has attacked!"), "inline": False},
         ],
         "footer": footer("battle day"),
         "timestamp": NOW.isoformat(),
@@ -282,11 +275,7 @@ def battle_embeds(war, is_cwl):
         who = "`US  `" if ours else "`THEM`"
         lines.append(f"{who} **{a['attacker']['name']}** hit #{d.get('mapPosition', '?')} \u2014 "
                      f"{stars(a.get('stars', 0))}, {a.get('destructionPercentage', 0)}%")
-    embeds = [e]
-    if lines:
-        embeds.append({"title": "Latest attacks", "description": clip("\n".join(lines), 2000),
-                       "color": color})
-    return embeds
+    return [e]
 
 
 def result_embeds(war, is_cwl, clan=None):
@@ -314,12 +303,9 @@ def result_embeds(war, is_cwl, clan=None):
         "fields": score_fields(war) + [
             {"name": "MVP", "value": (f"**{mvp['name']}** \u2014 {score(mvp)[0]} stars, "
                                       f"{score(mvp)[1]:.0f}% total") if mvp else "\u2014", "inline": True},
-            {"name": "3-star hits", "value": str(len(triples)), "inline": True},
-            {"name": "Attacks used", "value": f"{us.get('attacks', 0)} / {len(members) * per}", "inline": True},
-        ] + ([{"name": "Clan war record",
-               "value": f"{clan.get('warWins', 0)} wins \u2022 {clan.get('warLosses', 0)} losses \u2022 "
-                        f"{clan.get('warTies', 0)} ties \u2022 streak {clan.get('warWinStreak', 0)}",
-               "inline": False}] if clan and not is_cwl else []) + [
+        ] + ([{"name": "Record",
+               "value": f"{clan.get('warWins', 0)}-{clan.get('warLosses', 0)} \u2022 streak {clan.get('warWinStreak', 0)}",
+               "inline": True}] if clan and not is_cwl else []) + [
             {"name": f"Missed attacks ({len(missed)})",
              "value": clip(", ".join(missed) or "Nobody, perfect war!"), "inline": False},
         ],
@@ -473,7 +459,7 @@ def job_raid(state):
                      key=lambda m: m.get("capitalResourcesLooted", 0), reverse=True)
     lines = [f"`{i + 1:>2}.` **{m['name']}** \u2014 {m.get('capitalResourcesLooted', 0):,} gold "
              f"({m.get('attacks', 0)}/{m.get('attackLimit', 5) + m.get('bonusAttackLimit', 0)} attacks)"
-             for i, m in enumerate(raiders[:10])]
+             for i, m in enumerate(raiders[:5])]
     raided = {m["tag"] for m in raiders}
     roster = state.get("members") or {}
     unused = [m.get("attackLimit", 5) + m.get("bonusAttackLimit", 0) - m.get("attacks", 0) for m in raiders]
@@ -481,8 +467,7 @@ def job_raid(state):
     fields = [
         {"name": "Capital gold looted", "value": f"{season.get('capitalTotalLoot', 0):,}", "inline": True},
         {"name": "Attacks used", "value": str(season.get("totalAttacks", 0)), "inline": True},
-        {"name": "Raids completed", "value": str(season.get("raidsCompleted", 0)), "inline": True},
-        {"name": f"Top raiders ({len(raiders)} raided)", "value": clip("\n".join(lines) or "Nobody yet"), "inline": False},
+        {"name": "Top raiders", "value": clip("\n".join(lines) or "Nobody yet"), "inline": False},
     ]
     if live:
         fields.append({"name": f"Haven't raided yet ({len(not_yet)})",
@@ -492,9 +477,7 @@ def job_raid(state):
     else:
         fields.append({"name": "Raid medals", "value": f"Offense {season.get('offensiveReward', 0):,} "
                        f"\u2022 Defense {season.get('defensiveReward', 0):,}", "inline": False})
-        if sum(unused):
-            fields.append({"name": "Unused attacks", "value": str(sum(unused)), "inline": True})
-        title, desc, color = "Raid Weekend Results", "Raid weekend is over. Nice work everyone.", GREEN
+        title, desc, color = "Raid Weekend Results", "Raid weekend is over.", GREEN
     embeds = [{"title": title, "description": desc, "color": color, "fields": fields,
                "footer": footer("raid weekend"), "timestamp": NOW.isoformat()}]
     if rs.get("key") == key and rs.get("live") == live and rs.get("msg_id"):
