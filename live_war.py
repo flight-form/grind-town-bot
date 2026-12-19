@@ -137,10 +137,8 @@ def meter_png(segments, w=1200, h=28, gap=6):
 
 
 def war_meter(war):
-    size = war.get("teamSize", len(war["clan"].get("members", []))) or 1
-    mx = size * 3
-    return meter_png([(war["clan"].get("stars", 0) / mx, (0x2B, 0xB2, 0x4C)),
-                      (war["opponent"].get("stars", 0) / mx, (0xFB, 0xC9, 0x24), "right")])
+    pct = war["clan"].get("destructionPercentage", 0) / 100     # green = our destruction
+    return meter_png([(pct, (0x2B, 0xB2, 0x4C)), (1 - pct, (0xFB, 0xC9, 0x24))])
 
 
 def delete(hook, msg_id):
@@ -320,7 +318,7 @@ def battle_embeds(war, is_cwl):
     e = header(war, is_cwl)
     e.update({
         "title": "Battle Day",
-        "description": f"**{status}**{margin_txt}\nGreen = our stars, yellow = theirs",
+        "description": f"**{status}**{margin_txt}",
         "color": color,
         "fields": [
             f(us["name"], f"**{us.get('stars', 0)}** / {max_stars} stars\n{us.get('destructionPercentage', 0):.1f}%"),
@@ -548,7 +546,7 @@ def job_raid(state):
     if live:
         fields.append(f("Haven't raided yet", plural(len(not_yet), "member") if not_yet else "Everyone!"))
         fields.append(f("Raids end", rel(season["endTime"])))
-        title, desc, color = "Raid Weekend", "Use all your attacks! Green = attacks used, yellow = attacks left", YELLOW
+        title, desc, color = "Raid Weekend", "Use all your attacks!", YELLOW
     else:
         fields += [f("Offense medals", f"{season.get('offensiveReward', 0):,}"),
                    f("Defense medals", f"{season.get('defensiveReward', 0):,}"),
