@@ -217,13 +217,14 @@ def title_banner(side, text):
         return None
 
 
-def styled(title, desc, fields, banner=None, meter=None, foot="", color=None):
+def styled(title, desc, fields, banner=None, meter=None, foot="", color=None, divider=True):
     """House-style card. With a banner: top box (title + banner) and bottom box
     (stats + meter). Without one: a single box. Returns (embeds, files)."""
     color = GREEN if color is None else color
     files = []
-    body = {"color": color, "fields": fields, "footer": footer(foot), "timestamp": NOW.isoformat(),
-            "image": {"url": "attachment://meter.png"} if meter else DIVIDER}
+    body = {"color": color, "fields": fields, "footer": footer(foot), "timestamp": NOW.isoformat()}
+    if meter or divider:
+        body["image"] = {"url": "attachment://meter.png"} if meter else DIVIDER
     if meter:
         files.append(("meter.png", meter))
     if not banner:
@@ -565,7 +566,7 @@ def job_war(state, clan=None):
         if skipped and LEADER_HOOK:
             emb, fl = styled("Didn't attack last war", "Keep these members out of the next war.", [
                 f(f"{plural(len(skipped), 'member')} vs {war['opponent']['name']}",
-                  clip("\n".join(sorted(skipped, key=str.lower))), False)], foot="leaders only")
+                  clip("\n".join(sorted(skipped, key=str.lower))), False)], foot="leaders only", divider=False)
             send(LEADER_HOOK, emb, png=fl)
             print("Posted no-attack list.")
     if stage == "warEnded":
