@@ -215,25 +215,24 @@ def title_banner(side, text):
         return None
 
 
-def styled(title, desc, fields, banner=None, meter=None, foot=""):
-    """Card in the house style: top box (title + banner), bottom box (stats + meter).
-    Returns (embeds, files) for send()/edit()."""
-    top = {"title": title, "color": GREEN}
-    if desc:
-        top["description"] = desc
-    body = {"color": GREEN, "fields": fields, "footer": footer(foot), "timestamp": NOW.isoformat()}
+def styled(title, desc, fields, banner=None, meter=None, foot="", color=None):
+    """House-style card. With a banner: top box (title + banner) and bottom box
+    (stats + meter). Without one: a single box. Returns (embeds, files)."""
+    color = GREEN if color is None else color
     files = []
-    if banner:
-        top["image"] = {"url": "attachment://vs.png"}
-        files.append(("vs.png", banner))
-    body["image"] = {"url": "attachment://meter.png"} if meter else DIVIDER
+    body = {"color": color, "fields": fields, "footer": footer(foot), "timestamp": NOW.isoformat(),
+            "image": {"url": "attachment://meter.png"} if meter else DIVIDER}
     if meter:
         files.append(("meter.png", meter))
-    if not fields:
-        top.update(image=body["image"], footer=body["footer"], timestamp=body["timestamp"])
-        if banner:                       # banner wins the single image slot
-            top["image"] = {"url": "attachment://vs.png"}
-        return [top], files or None
+    if not banner:
+        body["title"] = title
+        if desc:
+            body["description"] = desc
+        return [body], files or None
+    top = {"title": title, "color": color, "image": {"url": "attachment://vs.png"}}
+    if desc:
+        top["description"] = desc
+    files.append(("vs.png", banner))
     return [top, body], files or None
 
 
@@ -752,7 +751,8 @@ def job_activity(state, clan):
         f("Inactive members", clip("\n".join(inactive) or "Nobody"), False),
         f("Missed war hits", clip("\n".join(miss_lines[:8]) or "Nobody yet"), False),
         f("Ready for Elder (500+ donations, no missed hits)", clip(", ".join(ready) or "Nobody yet"), False),
-    ], meter=split_meter(active, len(tags)), foot="leaders only")
+    ], meter=split_meter(active, len(tags)), foot="leaders only",
+       color=0x2BB24C)
     if state.get("report_msg"):
         delete(LEADER_HOOK, state["report_msg"])
     state["report_msg"] = send(LEADER_HOOK, embeds, png=fl)
