@@ -71,14 +71,17 @@ def q(tag):
 
 
 def http_file(url, method, body, png):
-    """Multipart request carrying one PNG as attachment://meter.png."""
+    """Multipart request with PNG attachments. png: bytes (meter.png) or [(name, bytes)]."""
     import uuid
+    files = [("meter.png", png)] if isinstance(png, bytes) else png
     b = uuid.uuid4().hex
-    body = dict(body, attachments=[{"id": 0, "filename": "meter.png"}])
+    body = dict(body, attachments=[{"id": i, "filename": n} for i, (n, _) in enumerate(files)])
     data = (f"--{b}\r\nContent-Disposition: form-data; name=\"payload_json\"\r\n"
-            f"Content-Type: application/json\r\n\r\n{json.dumps(body)}\r\n"
-            f"--{b}\r\nContent-Disposition: form-data; name=\"files[0]\"; filename=\"meter.png\"\r\n"
-            f"Content-Type: image/png\r\n\r\n").encode() + png + f"\r\n--{b}--\r\n".encode()
+            f"Content-Type: application/json\r\n\r\n{json.dumps(body)}\r\n").encode()
+    for i, (n, d) in enumerate(files):
+        data += (f"--{b}\r\nContent-Disposition: form-data; name=\"files[{i}]\"; filename=\"{n}\"\r\n"
+                 f"Content-Type: image/png\r\n\r\n").encode() + d + b"\r\n"
+    data += f"--{b}--\r\n".encode()
     h = dict(UA, **{"Content-Type": f"multipart/form-data; boundary={b}"})
     req = urllib.request.Request(url, data=data, method=method, headers=h)
     with urllib.request.urlopen(req, timeout=30) as r:
@@ -134,6 +137,52 @@ def meter_png(segments, w=1200, h=28, gap=6):
         return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
             + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+
+FONT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Anton-Regular.ttf")
+
+
+def vs_banner(war):
+    """Our emblem + name  VS  their emblem + name, transparent PNG. None on failure."""
+    try:
+        import io
+        from PIL import Image, ImageDraw, ImageFont
+        W, H, B = 1200, 400, 230
+
+        def badge(side):
+            u = side.get("badgeUrls", {})
+            url = u.get("large") or u.get("medium") or u.get("small")
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=15) as r:
+                im = Image.open(io.BytesIO(r.read())).convert("RGBA")
+            im = im.crop(im.getbbox())
+            k = B / max(im.size)
+            return im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+
+        def font(text, size, maxw):
+            while size > 20:
+                fnt = ImageFont.truetype(FONT_FILE, size)
+                if fnt.getbbox(text)[2] <= maxw:
+                    return fnt
+                size -= 2
+            return ImageFont.truetype(FONT_FILE, size)
+
+        out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(out)
+        for side, cx in ((war["clan"], 270), (war["opponent"], W - 270)):
+            im = badge(side)
+            out.alpha_composite(im, (cx - im.width // 2, 30 + (B - im.height) // 2))
+            name = side["name"].upper()
+            fnt = font(name, 64, 460)
+            d.text((cx, 330), name, font=fnt, fill="white", anchor="mm")
+        d.text((W // 2, 30 + B // 2), "VS", font=ImageFont.truetype(FONT_FILE, 120),
+               fill=(0xFB, 0xC9, 0x24), anchor="mm")
+        buf = io.BytesIO()
+        out.save(buf, "PNG")
+        return buf.getvalue()
+    except Exception as e:
+        print(f"Banner skipped: {e!r}")
+        return None
 
 
 def war_meter(war):
@@ -403,10 +452,20 @@ def job_war(state, clan=None):
         return
 
     embeds = war_embeds(war, is_cwl, clan)
-    png = None
+    files = []
+    e = embeds[0]
+    banner = vs_banner(war)
+    if banner:                       # top box: title + matchup banner, bottom box: stats
+        top = {"title": e.pop("title"), "description": e.pop("description", ""),
+               "color": e["color"], "image": {"url": "attachment://vs.png"}}
+        e.pop("author", None)
+        e.pop("thumbnail", None)
+        embeds = [top, e]
+        files.append(("vs.png", banner))
     if stage in ("inWar", "warEnded"):
-        png = war_meter(war)
-        embeds[0]["image"] = {"url": "attachment://meter.png"}
+        e["image"] = {"url": "attachment://meter.png"}
+        files.append(("meter.png", war_meter(war)))
+    png = files or None
     if same and ws.get("stage") == stage and ws.get("msg_id") and not REPOST:
         try:
             edit(WAR_HOOK, ws["msg_id"], embeds, png)

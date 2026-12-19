@@ -21,6 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: pip install -q pillow
       - name: Run Grind Town Bot
         env:
           COC_TOKEN: ${{ secrets.COC_TOKEN }}
