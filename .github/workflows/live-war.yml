@@ -1,0 +1,37 @@
+name: Live war card
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # every 10 minutes (GitHub may run a bit late)
+  workflow_dispatch:          # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write             # needed to save state.json
+
+concurrency:
+  group: live-war
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Update war card
+        env:
+          COC_TOKEN: ${{ secrets.COC_TOKEN }}
+          WAR_WEBHOOK: ${{ secrets.WAR_WEBHOOK }}
+        run: python live_war.py
+      - name: Save state
+        run: |
+          if [ -n "$(git status --porcelain state.json)" ]; then
+            git config user.name "grind-town-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add state.json
+            git commit -m "update war state"
+            git push
+          fi
