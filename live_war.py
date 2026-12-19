@@ -567,6 +567,13 @@ def job_war(state, clan=None):
             if n > 0:
                 rec = missed.setdefault(m["tag"], {"name": m["name"], "wars": 0, "hits": 0})
                 rec.update(name=m["name"], wars=rec["wars"] + 1, hits=rec["hits"] + n)
+            # weekly MVP tally
+            wk = state.setdefault("week_stars", {}).setdefault(m["tag"], {"name": m["name"], "stars": 0, "triples": 0, "pct": 0, "hits": 0})
+            atks = m.get("attacks", []) or []
+            wk.update(name=m["name"], stars=wk["stars"] + sum(a.get("stars", 0) for a in atks),
+                      triples=wk["triples"] + sum(1 for a in atks if a.get("stars") == 3),
+                      pct=wk["pct"] + sum(a.get("destructionPercentage", 0) for a in atks),
+                      hits=wk.get("hits", 0) + len(atks))
             # wars in a row where they didn't attack at all
             streaks[m["tag"]] = 0 if used else streaks.get(m["tag"], 0) + 1
         ws["counted"] = key
@@ -678,6 +685,31 @@ def job_raid(state, clan=None):
         sea["raids"] = sea.get("raids", 0) + 1
     rs.update(key=key, live=live, msg_id=new_id, done=not live)
     print("Posted raid card.")
+
+
+# ================================================================ war MVP of the week
+def job_mvp(state):
+    """Sunday night (Mon 01:00-05:00 UTC): shout-out for the most war stars that week."""
+    if NOW.weekday() != 0 or not (1 <= NOW.hour < 5):
+        return
+    week = NOW.strftime("%G-W%V")
+    if state.get("mvp_week") == week:
+        return
+    state["mvp_week"] = week
+    tally = state.pop("week_stars", {})
+    ranked = sorted(tally.values(), key=lambda r: (r["stars"], r["triples"], r["pct"]), reverse=True)
+    ranked = [r for r in ranked if r["stars"] > 0]
+    if not ranked:
+        return
+    mvp = ranked[0]
+    runners = [f"{i + 2}. **{r['name']}** \u2014 {r['stars']} stars" for i, r in enumerate(ranked[1:3])]
+    fields = [f("Stars", mvp["stars"]), f("Triples", mvp["triples"]),
+              f("Avg destruction", f"{mvp['pct'] / max(mvp.get('hits', 0), 1):.0f}%")]
+    if runners:
+        fields.append(f("Runners-up", "\n".join(runners), False))
+    emb, fl = styled("War MVP of the Week", f"**{mvp['name']}**", fields, foot="weekly")
+    send(WAR_HOOK, emb, png=fl)
+    print("Posted war MVP.")
 
 
 # ================================================================ season recap
@@ -855,7 +887,7 @@ def main():
     clan = coc(f"/clans/{q(CLAN_TAG)}")
     for job in (lambda: job_war(state, clan), lambda: job_members(state, clan),
                 lambda: job_donations(state, clan), lambda: job_raid(state, clan),
-                lambda: job_activity(state, clan), lambda: job_news(state, clan), lambda: job_season(state, clan),
+                lambda: job_activity(state, clan), lambda: job_news(state, clan), lambda: job_season(state, clan), lambda: job_mvp(state),
                 lambda: job_avatar(state)):
         try:                                   # one broken feature never stops the others
             job()
