@@ -108,6 +108,12 @@ def clip(text, limit=1000):
     return text[:limit - 10].rsplit("\n", 1)[0] + "\n..."
 
 
+def short_list(names, n=8):
+    if len(names) <= n:
+        return ", ".join(names)
+    return ", ".join(names[:n]) + f" +{len(names) - n} more"
+
+
 def footer(extra=""):
     sep = " \u2022 "
     return {"text": "Grind Town Bot" + (sep + extra if extra else "") + sep + "updated"}
@@ -256,7 +262,7 @@ def battle_embeds(war, is_cwl):
         "fields": score_fields(war) + [
             {"name": "Attacks used", "value": f"{used} / {total}", "inline": True},
             {"name": f"Still need to attack ({len(left)})",
-             "value": clip(", ".join(left) or "Everyone has attacked!"), "inline": False},
+             "value": short_list(left) or "Everyone has attacked!", "inline": False},
         ],
         "footer": footer("battle day"),
         "timestamp": NOW.isoformat(),
@@ -471,7 +477,7 @@ def job_raid(state):
     ]
     if live:
         fields.append({"name": f"Haven't raided yet ({len(not_yet)})",
-                       "value": clip(", ".join(sorted(not_yet, key=str.lower)) or "Everyone has raided!"),
+                       "value": short_list(sorted(not_yet, key=str.lower)) or "Everyone has raided!",
                        "inline": False})
         title, desc, color = "Raid Weekend", f"Raids end {rel(season['endTime'])}. Use all your attacks!", YELLOW
     else:
