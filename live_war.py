@@ -34,7 +34,7 @@ LEADER_HOOK = os.environ.get("LEADER_WEBHOOK", "").strip()
 DONO_HOOK = os.environ.get("DONO_WEBHOOK", "").strip() or WAR_HOOK
 STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.json")
 
-GREEN = YELLOW = RED = GREY = 0xFFFFFF   # white edge on every card
+GREEN = YELLOW = RED = GREY = 0x80848E   # gray edge on every card
 UA = {"User-Agent": "GrindTownBot/2.0"}
 NOW = datetime.datetime.now(datetime.timezone.utc)
 
@@ -766,8 +766,7 @@ def job_activity(state, clan):
         f("Kick list (7+ days inactive or 3 wars with no attacks)", clip("\n".join(inactive) or "Nobody"), False),
         f("Missed war hits", clip("\n".join(miss_lines[:8]) or "Nobody yet"), False),
         f("Ready for Elder (500+ donations, no missed hits)", clip(", ".join(ready) or "Nobody yet"), False),
-    ], meter=split_meter(active, len(tags)), foot="leaders only",
-       color=0x2BB24C)
+    ], meter=split_meter(active, len(tags)), foot="leaders only")
     if state.get("report_msg"):
         delete(LEADER_HOOK, state["report_msg"])
     state["report_msg"] = send(LEADER_HOOK, embeds, png=fl)
