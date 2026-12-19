@@ -1,2 +1,7 @@
 # Grind Town Bot
-Keeps a live war card in the Grind Town Discord, updated every ~10 minutes by GitHub Actions.
+Runs every ~10 minutes on GitHub Actions and posts to the Grind Town Discord:
+- Live war card (regular wars + CWL): scoreboard, open targets, who still needs to attack, latest attacks
+- Reminders at 4h and 1h left
+- End-of-war recap with MVP and missed attacks
+- Weekly donation leaderboard (Sunday night)
+- Member join/leave log (optional `LOG_WEBHOOK` secret)
