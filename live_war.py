@@ -139,7 +139,7 @@ def meter_png(segments, w=1200, h=28, gap=6):
             + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
-FONT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Anton-Regular.ttf")
+FONT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "OpenSans.ttf")
 
 
 def vs_banner(war):
@@ -159,23 +159,28 @@ def vs_banner(war):
             k = B / max(im.size)
             return im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
 
+        def bold(size):
+            fnt = ImageFont.truetype(FONT_FILE, size)
+            fnt.set_variation_by_name("Bold")
+            return fnt
+
         def font(text, size, maxw):
             while size > 20:
-                fnt = ImageFont.truetype(FONT_FILE, size)
+                fnt = bold(size)
                 if fnt.getbbox(text)[2] <= maxw:
                     return fnt
                 size -= 2
-            return ImageFont.truetype(FONT_FILE, size)
+            return bold(size)
 
         out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(out)
         for side, cx in ((war["clan"], 270), (war["opponent"], W - 270)):
             im = badge(side)
             out.alpha_composite(im, (cx - im.width // 2, 30 + (B - im.height) // 2))
-            name = side["name"].upper()
-            fnt = font(name, 64, 460)
+            name = side["name"]
+            fnt = font(name, 56, 460)
             d.text((cx, 330), name, font=fnt, fill="white", anchor="mm")
-        d.text((W // 2, 30 + B // 2), "VS", font=ImageFont.truetype(FONT_FILE, 120),
+        d.text((W // 2, 30 + B // 2), "VS", font=bold(96),
                fill=(0xFB, 0xC9, 0x24), anchor="mm")
         buf = io.BytesIO()
         out.save(buf, "PNG")
@@ -331,15 +336,12 @@ def prep_embeds(war, is_cwl):
     e = header(war, is_cwl)
     e.update({
         "title": "Preparation Day",
-        "description": "War found! Set your war base and scout the enemy.",
+        "description": "Set your war base and scout the enemy.",
         "color": YELLOW,
         "fields": [
             f("Battle starts", rel(war["startTime"])),
             f("Matchup", f"{size} v {size}"),
             f("Attacks each", per_member(war)),
-            f("Our avg TH", avg_th(us)),
-            f("Their avg TH", avg_th(them)),
-            f("Enemy clan level", them.get("clanLevel", "?")),
         ],
         "image": DIVIDER,
         "footer": footer("prep day"),
@@ -370,15 +372,12 @@ def battle_embeds(war, is_cwl):
         "description": f"**{status}**{margin_txt}",
         "color": color,
         "fields": [
-            f(us["name"], f"**{us.get('stars', 0)}** / {max_stars} stars\n{us.get('destructionPercentage', 0):.1f}%"),
-            f(them["name"], f"**{them.get('stars', 0)}** / {max_stars} stars\n{them.get('destructionPercentage', 0):.1f}%"),
-            f("War ends", rel(war["endTime"])),
-            f("Our attacks", f"{used} / {total}"),
-            f("Their attacks", f"{them.get('attacks', 0)} / {total}"),
-            f("Attacks left", total - used),
-            f("Our triples", f"{trip} ({triples_on(them)}/{size} bases cleared)"),
-            f("Avg stars per hit", f"{avg:.2f}"),
-            f("Still need to attack", plural(waiting, "member") if waiting else "Everyone!"),
+            f(us["name"], f"**{us.get('stars', 0)}** stars \u2022 {us.get('destructionPercentage', 0):.0f}%"),
+            f(them["name"], f"**{them.get('stars', 0)}** stars \u2022 {them.get('destructionPercentage', 0):.0f}%"),
+            f("Ends", rel(war["endTime"])),
+            f("Attacks", f"{used} / {total}"),
+            f("Triples", trip),
+            f("Waiting on", plural(waiting, "member") if waiting else "Nobody"),
         ],
         "image": DIVIDER,
         "footer": footer("battle day"),
@@ -408,18 +407,15 @@ def result_embeds(war, is_cwl, clan=None):
     e = header(war, is_cwl)
     e.update({
         "title": title,
-        "description": f"Final score **{us.get('stars', 0)} - {them.get('stars', 0)}**",
+        "description": f"**{us.get('stars', 0)} - {them.get('stars', 0)}**",
         "color": color,
         "fields": [
-            f(us["name"], f"**{us.get('stars', 0)}** stars\n{us.get('destructionPercentage', 0):.1f}%"),
-            f(them["name"], f"**{them.get('stars', 0)}** stars\n{them.get('destructionPercentage', 0):.1f}%"),
-            f("MVP", f"**{mvp['name']}**\n{score(mvp)[0]} stars, {score(mvp)[1]:.0f}%" if mvp else "-"),
-            f("Our triples", f"{sum(1 for a in atks if a.get('stars') == 3)} ({triples_on(them)}/{size} cleared)"),
-            f("Avg stars per hit", f"{avg:.2f}"),
-            f("Attacks used", f"{us.get('attacks', 0)} / {size * per}"),
-            f("Missed attacks", missed),
-            f("War record", rec),
-            f("Win streak", clan.get("warWinStreak", 0) if clan and not is_cwl else "-"),
+            f(us["name"], f"**{us.get('stars', 0)}** stars \u2022 {us.get('destructionPercentage', 0):.0f}%"),
+            f(them["name"], f"**{them.get('stars', 0)}** stars \u2022 {them.get('destructionPercentage', 0):.0f}%"),
+            f("MVP", mvp["name"] if mvp else "-"),
+            f("Triples", sum(1 for a in atks if a.get("stars") == 3)),
+            f("Missed hits", missed),
+            f("Record", rec),
         ],
         "image": DIVIDER,
         "footer": footer("final"),
@@ -584,9 +580,8 @@ def job_raid(state):
         return                                   # an old raid we never tracked
     raiders = sorted(season.get("members", []) or [],
                      key=lambda m: m.get("capitalResourcesLooted", 0), reverse=True)
-    lines = [f"`{i + 1:>2}.` **{m['name']}** \u2014 {m.get('capitalResourcesLooted', 0):,} gold "
-             f"({m.get('attacks', 0)}/{m.get('attackLimit', 5) + m.get('bonusAttackLimit', 0)} attacks)"
-             for i, m in enumerate(raiders[:5])]
+    lines = [f"{i + 1}. **{m['name']}** \u2014 {m.get('capitalResourcesLooted', 0):,}"
+             for i, m in enumerate(raiders[:3])]
     raided = {m["tag"] for m in raiders}
     roster = state.get("members") or {}
     unused = [m.get("attackLimit", 5) + m.get("bonusAttackLimit", 0) - m.get("attacks", 0) for m in raiders]
@@ -594,24 +589,20 @@ def job_raid(state):
     atk_total = season.get("totalAttacks", 0)
     loot = season.get("capitalTotalLoot", 0)
     fields = [
-        f("Capital gold looted", f"{loot:,}"),
-        f("Attacks used", atk_total),
-        f("Gold per attack", f"{loot // atk_total:,}" if atk_total else "-"),
-        f("Raids completed", season.get("raidsCompleted", 0)),
-        f("Districts destroyed", season.get("enemyDistrictsDestroyed", 0)),
+        f("Gold looted", f"{loot:,}"),
+        f("Attacks", atk_total),
         f("Raiders", f"{len(raiders)} / {len(roster) or 50}"),
         f("Top raiders", clip("\n".join(lines) or "Nobody yet"), False),
     ]
     if live:
-        fields.append(f("Haven't raided yet", plural(len(not_yet), "member") if not_yet else "Everyone!"))
-        fields.append(f("Raids end", rel(season["endTime"])))
-        title, desc, color = "Raid Weekend", "Use all your attacks!", YELLOW
+        fields.append(f("Ends", rel(season["endTime"])))
+        fields.append(f("Not raided", plural(len(not_yet), "member") if not_yet else "Nobody"))
+        title, desc, color = "Raid Weekend", "", YELLOW
     else:
-        fields += [f("Offense medals", f"{season.get('offensiveReward', 0):,}"),
-                   f("Defense medals", f"{season.get('defensiveReward', 0):,}"),
+        fields += [f("Medals", f"{season.get('offensiveReward', 0) + season.get('defensiveReward', 0):,}"),
                    f("Unused attacks", sum(unused))]
-        title, desc, color = "Raid Weekend Results", "Raid weekend is over.", GREEN
-    embeds = [{"title": title, "description": desc, "color": color, "fields": fields,
+        title, desc, color = "Raid Weekend Results", "", GREEN
+    embeds = [{"title": title, "color": color, "fields": fields, **({"description": desc} if desc else {}),
                "image": {"url": "attachment://meter.png"}, "footer": footer("raid weekend"), "timestamp": NOW.isoformat()}]
     max_atk = (len(roster) or 50) * 6
     png = meter_png([(atk_total / max_atk, (0x2B, 0xB2, 0x4C)),
