@@ -672,8 +672,50 @@ def job_raid(state, clan=None):
     new_id = send(WAR_HOOK, embeds, png=png)
     if rs.get("msg_id"):
         delete(WAR_HOOK, rs["msg_id"])
+    if not live:
+        sea = state.setdefault("season", {})
+        sea["capital"] = sea.get("capital", 0) + loot
+        sea["raids"] = sea.get("raids", 0) + 1
     rs.update(key=key, live=live, msg_id=new_id, done=not live)
     print("Posted raid card.")
+
+
+# ================================================================ season recap
+def job_season(state, clan):
+    """Monthly recap, posted Sunday night before the season reset (last Monday of the
+    month, 05:00 UTC). Tracks war record changes and raid gold across the month."""
+    if not clan:
+        return
+    sea = state.setdefault("season", {})
+    rec = (clan.get("warWins", 0), clan.get("warLosses", 0), clan.get("warTies", 0))
+    if "wins" not in sea:                                    # start tracking
+        sea.update(wins=rec[0], losses=rec[1], ties=rec[2], since=NOW.strftime("%b %d"),
+                   capital=sea.get("capital", 0), raids=sea.get("raids", 0))
+        return
+    last_monday = NOW.weekday() == 0 and (NOW + datetime.timedelta(days=7)).month != NOW.month
+    month_id = NOW.strftime("%Y-%m")
+    if not (last_monday and 1 <= NOW.hour < 5) or state.get("season_posted") == month_id:
+        return
+    w, l, t = rec[0] - sea["wins"], rec[1] - sea["losses"], rec[2] - sea["ties"]
+    members = clan.get("memberList", [])
+    donos = sum(m.get("donations", 0) for m in members)
+    top = max(members, key=lambda m: m.get("donations", 0)) if members else None
+    month = (NOW - datetime.timedelta(days=1)).strftime("%B")
+    emb, fl = styled(f"{month} Season Recap", f"Tracked since {sea['since']}" if sea.get("partial", True) and sea.get("since") else "", [
+        f("War record", f"{w}-{l}-{t}"),
+        f("Win streak", clan.get("warWinStreak", 0)),
+        f("Clan level", clan.get("clanLevel", "?")),
+        f("Donations", f"{donos:,}"),
+        f("Top donor", top["name"] if top and top.get("donations") else "-"),
+        f("Members", f"{len(members)} / 50"),
+        f("Capital gold", f"{sea.get('capital', 0):,}"),
+        f("Raid weekends", sea.get("raids", 0)),
+    ], meter=split_meter(w, w + l + t) if (w + l + t) else None, foot="season recap")
+    send(WAR_HOOK, emb, png=fl)
+    state["season_posted"] = month_id
+    state["season"] = {"wins": rec[0], "losses": rec[1], "ties": rec[2], "capital": 0, "raids": 0,
+                       "since": NOW.strftime("%b %d"), "partial": False}
+    print("Posted season recap.")
 
 
 # ================================================================ clan news
@@ -813,7 +855,7 @@ def main():
     clan = coc(f"/clans/{q(CLAN_TAG)}")
     for job in (lambda: job_war(state, clan), lambda: job_members(state, clan),
                 lambda: job_donations(state, clan), lambda: job_raid(state, clan),
-                lambda: job_activity(state, clan), lambda: job_news(state, clan),
+                lambda: job_activity(state, clan), lambda: job_news(state, clan), lambda: job_season(state, clan),
                 lambda: job_avatar(state)):
         try:                                   # one broken feature never stops the others
             job()
