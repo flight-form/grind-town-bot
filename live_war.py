@@ -719,7 +719,7 @@ def job_activity(state, clan):
         changed = old is None or sig[:3] != old[:3] or sig[3] > old[3] or sig[4] > old[4]
         if changed or "since" not in rec:
             rec["since"] = NOW.isoformat()
-        rec["sig"], rec["name"] = sig, m["name"]
+        rec["sig"], rec["name"], rec["role"] = sig, m["name"], m.get("role", "member")
     for t in list(act):
         if t not in tags:
             del act[t]
@@ -732,10 +732,10 @@ def job_activity(state, clan):
     rows = []
     for t, rec in act.items():
         days = (NOW - datetime.datetime.fromisoformat(rec["since"])).total_seconds() / 86400
-        if days >= 3:
+        if days >= 7 and rec.get("role", "member") == "member":    # elders+ are exempt
             rows.append((days, rec["name"]))
     rows.sort(reverse=True)
-    inactive = [f"**{n}** \u2014 {int(d)} days" + ("  (KICK)" if d >= 7 else "") for d, n in rows]
+    inactive = [f"**{n}** \u2014 {int(d)} days" for d, n in rows]
     missed = sorted(((r["wars"], r["hits"], r["name"]) for t, r in state.get("missed", {}).items()
                      if t in tags), reverse=True)
     miss_lines = [f"**{n}** \u2014 {w} war{'s' if w != 1 else ''}, {h} hits"
@@ -744,8 +744,8 @@ def job_activity(state, clan):
     embeds, fl = styled("Leader Report", "", [
         f("Members", f"{len(tags)} / 50"),
         f("Active", active),
-        f("Inactive 3+ days", len(rows)),
-        f("Inactive", clip("\n".join(inactive) or "Nobody"), False),
+        f("Kick list (7+ days)", len(rows)),
+        f("Inactive members", clip("\n".join(inactive) or "Nobody"), False),
         f("Missed war hits", clip("\n".join(miss_lines[:8]) or "Nobody yet"), False),
     ], meter=split_meter(active, len(tags)), foot="leaders only")
     if state.get("report_msg"):
