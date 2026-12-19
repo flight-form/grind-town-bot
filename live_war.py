@@ -91,7 +91,15 @@ def http_file(url, method, body, png):
         return json.loads(raw) if raw else None
 
 
+def no_footer(embeds):
+    """Just Discord's own timestamp at the bottom: no footer text, no dots."""
+    for e in embeds:
+        e.pop("footer", None)
+    return embeds
+
+
 def send(hook, embeds, content=None, png=None):
+    embeds = no_footer(embeds)
     body = {"embeds": embeds, "allowed_mentions": {"parse": []}}
     if content:
         body["content"] = content
@@ -101,6 +109,7 @@ def send(hook, embeds, content=None, png=None):
 
 
 def edit(hook, msg_id, embeds, png=None):
+    embeds = no_footer(embeds)
     if png:
         http_file(f"{hook}/messages/{msg_id}", "PATCH", {"embeds": embeds}, png)
     else:
