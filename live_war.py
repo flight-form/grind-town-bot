@@ -139,15 +139,15 @@ def meter_png(segments, w=1200, h=28, gap=6):
             + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
-FONT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "OpenSans.ttf")
+FONT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Anton-Regular.ttf")
 
 
 def vs_banner(war):
-    """Scoreboard strip: emblem + name | score | name + emblem. None on failure."""
+    """Our emblem + name  VS  their emblem + name, transparent PNG. None on failure."""
     try:
         import io
         from PIL import Image, ImageDraw, ImageFont
-        W, H, B = 1200, 200, 150
+        W, H, B = 1200, 400, 230
 
         def badge(side):
             u = side.get("badgeUrls", {})
@@ -159,30 +159,24 @@ def vs_banner(war):
             k = B / max(im.size)
             return im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
 
-        def face(size, weight):
-            fnt = ImageFont.truetype(FONT_FILE, size)
-            fnt.set_variation_by_name(weight)
-            return fnt
-
-        def fit(text, size, maxw, weight="SemiBold"):
-            while size > 18 and face(size, weight).getbbox(text)[2] > maxw:
+        def font(text, size, maxw):
+            while size > 20:
+                fnt = ImageFont.truetype(FONT_FILE, size)
+                if fnt.getbbox(text)[2] <= maxw:
+                    return fnt
                 size -= 2
-            return face(size, weight)
+            return ImageFont.truetype(FONT_FILE, size)
 
         out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(out)
-        us, them = war["clan"], war["opponent"]
-        mid = H // 2
-        a, b = badge(us), badge(them)
-        out.alpha_composite(a, (20 + (B - a.width) // 2, (H - a.height) // 2))
-        out.alpha_composite(b, (W - 20 - B + (B - b.width) // 2, (H - b.height) // 2))
-        d.text((20 + B + 24, mid), us["name"], font=fit(us["name"], 40, 230), fill="white", anchor="lm")
-        d.text((W - 20 - B - 24, mid), them["name"], font=fit(them["name"], 40, 230), fill="white", anchor="rm")
-        if war.get("state") == "preparation":
-            d.text((W // 2, mid), "vs", font=face(48, "Regular"), fill=(0xB5, 0xBA, 0xC1), anchor="mm")
-        else:
-            d.text((W // 2, mid), f"{us.get('stars', 0)}  -  {them.get('stars', 0)}",
-                   font=face(64, "Bold"), fill="white", anchor="mm")
+        for side, cx in ((war["clan"], 270), (war["opponent"], W - 270)):
+            im = badge(side)
+            out.alpha_composite(im, (cx - im.width // 2, 30 + (B - im.height) // 2))
+            name = side["name"].upper()
+            fnt = font(name, 64, 460)
+            d.text((cx, 330), name, font=fnt, fill="white", anchor="mm")
+        d.text((W // 2, 30 + B // 2), "VS", font=ImageFont.truetype(FONT_FILE, 120),
+               fill=(0xFB, 0xC9, 0x24), anchor="mm")
         buf = io.BytesIO()
         out.save(buf, "PNG")
         return buf.getvalue()
