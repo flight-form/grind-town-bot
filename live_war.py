@@ -560,11 +560,15 @@ def job_war(state, clan=None):
     if stage == "warEnded" and ws.get("counted") != key:
         per = per_member(war)
         missed = state.setdefault("missed", {})
+        streaks = state.setdefault("no_attack_streak", {})
         for m in war["clan"].get("members", []):
-            n = per - len(m.get("attacks", []) or [])
+            used = len(m.get("attacks", []) or [])
+            n = per - used
             if n > 0:
                 rec = missed.setdefault(m["tag"], {"name": m["name"], "wars": 0, "hits": 0})
                 rec.update(name=m["name"], wars=rec["wars"] + 1, hits=rec["hits"] + n)
+            # wars in a row where they didn't attack at all
+            streaks[m["tag"]] = 0 if used else streaks.get(m["tag"], 0) + 1
         ws["counted"] = key
     if stage == "warEnded":
         for rid in ws.get("reminder_ids", []):
@@ -738,7 +742,14 @@ def job_activity(state, clan):
         if days >= 7 and rec.get("role", "member") == "member":    # elders+ are exempt
             rows.append((days, rec["name"]))
     rows.sort(reverse=True)
-    inactive = [f"**{n}** \u2014 {int(d)} days" for d, n in rows]
+    inactive = [f"**{n}** \u2014 inactive {int(d)} days" for d, n in rows]
+    flagged = {n for _, n in rows}
+    roles = {m["tag"]: m.get("role", "member") for m in clan.get("memberList", [])}
+    names = {m["tag"]: m["name"] for m in clan.get("memberList", [])}
+    for t, k in sorted(state.get("no_attack_streak", {}).items(), key=lambda x: -x[1]):
+        if k >= 3 and roles.get(t) == "member" and names[t] not in flagged:
+            inactive.append(f"**{names[t]}** \u2014 no attacks in {k} wars in a row")
+            rows.append((0, names[t]))
     missed = sorted(((r["wars"], r["hits"], r["name"]) for t, r in state.get("missed", {}).items()
                      if t in tags), reverse=True)
     miss_lines = [f"**{n}** \u2014 {w} war{'s' if w != 1 else ''}, {h} hits"
@@ -751,8 +762,8 @@ def job_activity(state, clan):
     embeds, fl = styled("Leader Report", "", [
         f("Members", f"{len(tags)} / 50"),
         f("Active", active),
-        f("Kick list (7+ days)", len(rows)),
-        f("Inactive members", clip("\n".join(inactive) or "Nobody"), False),
+        f("Kick list", len(rows)),
+        f("Kick list (7+ days inactive or 3 wars with no attacks)", clip("\n".join(inactive) or "Nobody"), False),
         f("Missed war hits", clip("\n".join(miss_lines[:8]) or "Nobody yet"), False),
         f("Ready for Elder (500+ donations, no missed hits)", clip(", ".join(ready) or "Nobody yet"), False),
     ], meter=split_meter(active, len(tags)), foot="leaders only",
