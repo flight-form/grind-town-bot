@@ -70,15 +70,77 @@ def q(tag):
     return urllib.parse.quote(tag)
 
 
-def send(hook, embeds, content=None):
+def http_file(url, method, body, png):
+    """Multipart request carrying one PNG as attachment://meter.png."""
+    import uuid
+    b = uuid.uuid4().hex
+    body = dict(body, attachments=[{"id": 0, "filename": "meter.png"}])
+    data = (f"--{b}\r\nContent-Disposition: form-data; name=\"payload_json\"\r\n"
+            f"Content-Type: application/json\r\n\r\n{json.dumps(body)}\r\n"
+            f"--{b}\r\nContent-Disposition: form-data; name=\"files[0]\"; filename=\"meter.png\"\r\n"
+            f"Content-Type: image/png\r\n\r\n").encode() + png + f"\r\n--{b}--\r\n".encode()
+    h = dict(UA, **{"Content-Type": f"multipart/form-data; boundary={b}"})
+    req = urllib.request.Request(url, data=data, method=method, headers=h)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        raw = r.read()
+        return json.loads(raw) if raw else None
+
+
+def send(hook, embeds, content=None, png=None):
     body = {"embeds": embeds, "allowed_mentions": {"parse": []}}
     if content:
         body["content"] = content
+    if png:
+        return http_file(hook + "?wait=true", "POST", body, png)["id"]
     return http(hook + "?wait=true", "POST", body)["id"]
 
 
-def edit(hook, msg_id, embeds):
-    http(f"{hook}/messages/{msg_id}", "PATCH", {"embeds": embeds})
+def edit(hook, msg_id, embeds, png=None):
+    if png:
+        http_file(f"{hook}/messages/{msg_id}", "PATCH", {"embeds": embeds}, png)
+    else:
+        http(f"{hook}/messages/{msg_id}", "PATCH", {"embeds": embeds})
+
+
+# ---------------------------------------------------------------- meter image
+def meter_png(segments, w=1200, h=28, gap=6):
+    """segments: [(fraction, (r,g,b)), ...] from the left; a segment with
+    fraction None fills from the right instead. Rest is dark grey."""
+    import struct, zlib
+    bg, track = (0x2B, 0x2D, 0x31), (0x4E, 0x50, 0x58)
+    row = [track] * w
+    x = 0
+    rights = [s for s in segments if s[0] is not None and s[2:] == ("right",)]
+    lefts = [s for s in segments if s not in rights]
+    for frac, col, *_ in lefts:
+        n = round(max(0, min(1, frac)) * w)
+        for i in range(x, min(w, x + n)):
+            row[i] = col
+        x += n
+    xr = w
+    for frac, col, *_ in rights:
+        n = round(max(0, min(1, frac)) * w)
+        for i in range(max(0, xr - n), xr):
+            row[i] = col
+        xr -= n
+    # small dark notch between coloured blocks and the grey track
+    edges = [i for i in range(1, w) if row[i] != row[i - 1]]
+    for e in edges:
+        for i in range(max(0, e - gap // 2), min(w, e + gap // 2)):
+            row[i] = bg
+    line = b"\x00" + bytes(c for px in row for c in px)
+    raw = line * h
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+
+def war_meter(war):
+    size = war.get("teamSize", len(war["clan"].get("members", []))) or 1
+    mx = size * 3
+    return meter_png([(war["clan"].get("stars", 0) / mx, (0x2B, 0xB2, 0x4C)),
+                      (war["opponent"].get("stars", 0) / mx, (0xFB, 0xC9, 0x24), "right")])
 
 
 def delete(hook, msg_id):
@@ -258,7 +320,7 @@ def battle_embeds(war, is_cwl):
     e = header(war, is_cwl)
     e.update({
         "title": "Battle Day",
-        "description": f"**{status}**{margin_txt}",
+        "description": f"**{status}**{margin_txt}\nGreen = our stars, yellow = theirs",
         "color": color,
         "fields": [
             f(us["name"], f"**{us.get('stars', 0)}** / {max_stars} stars\n{us.get('destructionPercentage', 0):.1f}%"),
@@ -343,14 +405,18 @@ def job_war(state, clan=None):
         return
 
     embeds = war_embeds(war, is_cwl, clan)
+    png = None
+    if stage in ("inWar", "warEnded"):
+        png = war_meter(war)
+        embeds[0]["image"] = {"url": "attachment://meter.png"}
     if same and ws.get("stage") == stage and ws.get("msg_id") and not REPOST:
         try:
-            edit(WAR_HOOK, ws["msg_id"], embeds)
+            edit(WAR_HOOK, ws["msg_id"], embeds, png)
             print(f"Updated {stage} card.")
         except urllib.error.HTTPError:
             ws["msg_id"] = None
     if REPOST or not (same and ws.get("stage") == stage and ws.get("msg_id")):
-        new_id = send(WAR_HOOK, embeds)
+        new_id = send(WAR_HOOK, embeds, png=png)
         if ws.get("msg_id"):
             delete(WAR_HOOK, ws["msg_id"])
         if not same:                                  # brand-new war: reset reminders
@@ -482,22 +548,25 @@ def job_raid(state):
     if live:
         fields.append(f("Haven't raided yet", plural(len(not_yet), "member") if not_yet else "Everyone!"))
         fields.append(f("Raids end", rel(season["endTime"])))
-        title, desc, color = "Raid Weekend", "Use all your attacks!", YELLOW
+        title, desc, color = "Raid Weekend", "Use all your attacks! Green = attacks used, yellow = attacks left", YELLOW
     else:
         fields += [f("Offense medals", f"{season.get('offensiveReward', 0):,}"),
                    f("Defense medals", f"{season.get('defensiveReward', 0):,}"),
                    f("Unused attacks", sum(unused))]
         title, desc, color = "Raid Weekend Results", "Raid weekend is over.", GREEN
     embeds = [{"title": title, "description": desc, "color": color, "fields": fields,
-               "image": DIVIDER, "footer": footer("raid weekend"), "timestamp": NOW.isoformat()}]
+               "image": {"url": "attachment://meter.png"}, "footer": footer("raid weekend"), "timestamp": NOW.isoformat()}]
+    max_atk = (len(roster) or 50) * 6
+    png = meter_png([(atk_total / max_atk, (0x2B, 0xB2, 0x4C)),
+                     (max(0, max_atk - atk_total) / max_atk, (0xFB, 0xC9, 0x24))])
     if rs.get("key") == key and rs.get("live") == live and rs.get("msg_id") and not REPOST:
         try:
-            edit(WAR_HOOK, rs["msg_id"], embeds)
+            edit(WAR_HOOK, rs["msg_id"], embeds, png)
             print("Updated raid card.")
             return
         except urllib.error.HTTPError:
             pass
-    new_id = send(WAR_HOOK, embeds)
+    new_id = send(WAR_HOOK, embeds, png=png)
     if rs.get("msg_id"):
         delete(WAR_HOOK, rs["msg_id"])
     rs.update(key=key, live=live, msg_id=new_id, done=not live)
