@@ -27,7 +27,7 @@ jobs:
           WAR_WEBHOOK: ${{ secrets.WAR_WEBHOOK }}
           LOG_WEBHOOK: ${{ secrets.LOG_WEBHOOK }}
           DONO_WEBHOOK: ${{ secrets.DONO_WEBHOOK }}
-          LEADER_WEBHOOK: ${{ secrets.LEADER_WEBHOOK }}
+          LEADER_WEBHOOK: ${{ secrets.LEADER_WEBHOOK || secrets.LAEDER_WEBHOOK }}
           RULES_WEBHOOK: ${{ secrets.RULES_WEBHOOK }}
         run: python live_war.py
       - name: Save state
