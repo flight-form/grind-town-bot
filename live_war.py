@@ -741,12 +741,17 @@ def job_activity(state, clan):
     miss_lines = [f"**{n}** \u2014 {w} war{'s' if w != 1 else ''}, {h} hits"
                   for w, h, n in missed[:15]]
     active = len(tags) - len(rows)
+    missed_tags = set(state.get("missed", {}))
+    ready = [m["name"] for m in sorted(clan.get("memberList", []), key=lambda m: -m.get("donations", 0))
+             if m.get("role", "member") == "member" and m.get("donations", 0) >= 500
+             and m["tag"] not in missed_tags]
     embeds, fl = styled("Leader Report", "", [
         f("Members", f"{len(tags)} / 50"),
         f("Active", active),
         f("Kick list (7+ days)", len(rows)),
         f("Inactive members", clip("\n".join(inactive) or "Nobody"), False),
         f("Missed war hits", clip("\n".join(miss_lines[:8]) or "Nobody yet"), False),
+        f("Ready for Elder (500+ donations, no missed hits)", clip(", ".join(ready) or "Nobody yet"), False),
     ], meter=split_meter(active, len(tags)), foot="leaders only")
     if state.get("report_msg"):
         delete(LEADER_HOOK, state["report_msg"])
