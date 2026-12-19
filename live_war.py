@@ -97,13 +97,8 @@ def rel(s):
     return f"<t:{int(ts(s).timestamp())}:R>"
 
 
-def bar(pct, width=14):
-    filled = round(max(0, min(100, pct)) / 100 * width)
-    return "\u2588" * filled + "\u2591" * (width - filled)
-
-
 def stars(n):
-    return "\u2605" * n + "\u2606" * (3 - n)
+    return f"{n} star" + ("" if n == 1 else "s")
 
 
 def clip(text, limit=1000):
@@ -174,15 +169,13 @@ def standing(war):
     return ("Winning", da - db, "%") if da > db else ("Losing", db - da, "%")
 
 
-def scoreboard(war):
-    us, them = war["clan"], war["opponent"]
-    n1, n2 = us["name"][:14], them["name"][:14]
-    w = max(len(n1), len(n2))
-    rows = []
-    for name, side in ((n1, us), (n2, them)):
-        d = side.get("destructionPercentage", 0)
-        rows.append(f"{name:<{w}}  \u2605{side.get('stars', 0):>3}  {bar(d)} {d:5.1f}%")
-    return "```\n" + "\n".join(rows) + "\n```"
+def score_fields(war):
+    out = []
+    for side in (war["clan"], war["opponent"]):
+        out.append({"name": side["name"],
+                    "value": f"**{side.get('stars', 0)}** stars\n{side.get('destructionPercentage', 0):.1f}%",
+                    "inline": True})
+    return out
 
 
 # ================================================================ war embeds
@@ -248,7 +241,8 @@ def battle_embeds(war, is_cwl):
         best = m.get("bestOpponentAttack")
         if not best or best.get("stars", 0) < 3:
             have = best.get("stars", 0) if best else 0
-            open_targets.append(f"`#{m['mapPosition']:>2}` TH{m.get('townhallLevel', '?')} {stars(have)}")
+            open_targets.append(f"`#{m['mapPosition']:>2}` TH{m.get('townhallLevel', '?')} \u2014 "
+                                + ("not hit yet" if not best else f"best {stars(have)}"))
     # who still has attacks
     left = []
     for m in sorted(us.get("members", []), key=lambda m: m.get("mapPosition", 0)):
@@ -259,12 +253,12 @@ def battle_embeds(war, is_cwl):
     e = header(war, is_cwl)
     e.update({
         "title": "Battle Day",
-        "description": f"**{status}**{margin_txt} \u2022 ends {rel(war['endTime'])}\n{scoreboard(war)}",
+        "description": f"**{status}**{margin_txt} \u2022 ends {rel(war['endTime'])}",
         "color": color,
-        "fields": [
-            {"name": "Attacks used", "value": f"{used} / {total}", "inline": True},
-            {"name": "Our hits", "value": f"3\u2605 {breakdown[3]}  2\u2605 {breakdown[2]}  1\u2605 {breakdown[1]}  0\u2605 {breakdown[0]}", "inline": True},
-            {"name": "Their attacks", "value": f"{them.get('attacks', 0)} / {total}", "inline": True},
+        "fields": score_fields(war) + [
+            {"name": "Attacks", "value": f"Us: {used} / {total}\nThem: {them.get('attacks', 0)} / {total}", "inline": True},
+            {"name": "Our hits", "value": f"Triples: **{breakdown[3]}** \u2022 2-star: **{breakdown[2]}** \u2022 "
+                                          f"1-star: **{breakdown[1]}** \u2022 Fails: **{breakdown[0]}**", "inline": False},
             {"name": f"Open targets ({len(open_targets)})",
              "value": clip("\n".join(open_targets) or "Every base is 3-starred!"), "inline": True},
             {"name": f"Still need to attack ({len(left)})",
@@ -284,9 +278,9 @@ def battle_embeds(war, is_cwl):
     for a in feed[:8]:
         ours = a["attacker"]["tag"] in {m["tag"] for m in us.get("members", [])}
         d = names.get(a.get("defenderTag"), {})
-        arrow = "\u2694\ufe0f" if ours else "\U0001f6e1\ufe0f"
-        lines.append(f"{arrow} **{a['attacker']['name']}** \u2192 #{d.get('mapPosition', '?')} "
-                     f"{stars(a.get('stars', 0))} {a.get('destructionPercentage', 0)}%")
+        who = "`US  `" if ours else "`THEM`"
+        lines.append(f"{who} **{a['attacker']['name']}** hit #{d.get('mapPosition', '?')} \u2014 "
+                     f"{stars(a.get('stars', 0))}, {a.get('destructionPercentage', 0)}%")
     embeds = [e]
     if lines:
         embeds.append({"title": "Latest attacks", "description": clip("\n".join(lines), 2000),
@@ -314,10 +308,10 @@ def result_embeds(war, is_cwl):
     e = header(war, is_cwl)
     e.update({
         "title": title,
-        "description": scoreboard(war),
+        "description": f"Final: **{us.get('stars', 0)} - {them.get('stars', 0)}**",
         "color": color,
-        "fields": [
-            {"name": "MVP", "value": (f"**{mvp['name']}** \u2014 {score(mvp)[0]}\u2605, "
+        "fields": score_fields(war) + [
+            {"name": "MVP", "value": (f"**{mvp['name']}** \u2014 {score(mvp)[0]} stars, "
                                       f"{score(mvp)[1]:.0f}% total") if mvp else "\u2014", "inline": True},
             {"name": "3-star hits", "value": str(len(triples)), "inline": True},
             {"name": "Attacks used", "value": f"{us.get('attacks', 0)} / {len(members) * per}", "inline": True},
@@ -430,7 +424,7 @@ def job_donations(state, clan):
     if not top:
         state["dono_week"] = week
         return
-    medals = ["\U0001f947", "\U0001f948", "\U0001f949"]
+    medals = ["`1.`", "`2.`", "`3.`"]
     lines = [f"{medals[i] if i < 3 else f'`{i + 1:>2}.`'} **{m['name']}** \u2014 "
              f"{m['donations']:,} given / {m.get('donationsReceived', 0):,} received"
              for i, m in enumerate(top)]
