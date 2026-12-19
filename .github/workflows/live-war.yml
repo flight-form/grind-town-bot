@@ -35,6 +35,8 @@ jobs:
           DONO_WEBHOOK: ${{ secrets.DONO_WEBHOOK }}
           LEADER_WEBHOOK: ${{ secrets.LEADER_WEBHOOK || secrets.LAEDER_WEBHOOK }}
           RULES_WEBHOOK: ${{ secrets.RULES_WEBHOOK }}
+          BASES_WEBHOOK: ${{ secrets.BASES_WEBHOOK }}
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           FORCE_REPORT: ${{ inputs.report }}
         run: python live_war.py
       - name: Save state

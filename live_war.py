@@ -31,6 +31,8 @@ TOKEN = os.environ["COC_TOKEN"]
 WAR_HOOK = os.environ["WAR_WEBHOOK"].strip()
 LOG_HOOK = os.environ.get("LOG_WEBHOOK", "").strip()
 LEADER_HOOK = os.environ.get("LEADER_WEBHOOK", "").strip()
+BASES_HOOK = os.environ.get("BASES_WEBHOOK", "").strip()
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 DONO_HOOK = os.environ.get("DONO_WEBHOOK", "").strip() or WAR_HOOK
 STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.json")
 
@@ -712,6 +714,55 @@ def job_mvp(state):
     print("Posted war MVP.")
 
 
+# ================================================================ base library
+def job_bases(state):
+    """Read base links members post in #bases (needs BOT_TOKEN) and keep one
+    'Base Library' message there, sorted by Town Hall."""
+    import hashlib
+    import re
+    if not (BASES_HOOK and BOT_TOKEN):
+        return
+    channel = http(BASES_HOOK)["channel_id"]
+    msgs = http(f"https://discord.com/api/v10/channels/{channel}/messages?limit=100",
+                headers={"Authorization": f"Bot {BOT_TOKEN}"}) or []
+    link_re = re.compile(r"https://link\.clashofclans\.com/\S*?action=OpenLayout&id=(TH|BH)(\d+)[^\s>)]*", re.I)
+    by_th, seen = {}, set()
+    for m in msgs:                                    # newest first
+        if m.get("webhook_id"):
+            continue
+        who = (m.get("member") or {}).get("nick") or m["author"].get("global_name") or m["author"]["username"]
+        for match in link_re.finditer(m.get("content", "")):
+            url, kind, lvl = match.group(0), match.group(1).upper(), int(match.group(2))
+            if url in seen or kind != "TH":
+                continue
+            seen.add(url)
+            by_th.setdefault(lvl, []).append(f"[{who}'s base]({url})")
+    fields = []
+    for lvl in sorted(by_th, reverse=True):
+        fields.append(f(f"Town Hall {lvl}", clip("\n".join(by_th[lvl][:6])), False))
+    desc = ("Post a base link in this channel and it shows up here, sorted by Town Hall.\n"
+            "In game: open a layout, tap Share, then Copy Link.")
+    digest = hashlib.sha1(json.dumps(fields).encode()).hexdigest()
+    bs = state.setdefault("bases", {})
+    if bs.get("digest") == digest and bs.get("msg_id") and not REPOST:
+        return
+    emb, fl = styled("Base Library", desc, fields[:25] or [f("No bases yet", "Be the first to post one!", False)],
+                     foot=f"{len(seen)} bases")
+    if bs.get("msg_id") and not REPOST:
+        try:
+            edit(BASES_HOOK, bs["msg_id"], emb, fl)
+            bs["digest"] = digest
+            print("Updated base library.")
+            return
+        except urllib.error.HTTPError:
+            pass
+    new_id = send(BASES_HOOK, emb, png=fl)
+    if bs.get("msg_id"):
+        delete(BASES_HOOK, bs["msg_id"])
+    bs.update(msg_id=new_id, digest=digest)
+    print("Posted base library.")
+
+
 # ================================================================ season recap
 def job_season(state, clan):
     """Monthly recap, posted Sunday night before the season reset (last Monday of the
@@ -859,7 +910,7 @@ def job_avatar(state):
     import base64
     done = state.setdefault("avatars", {})
     hooks = {n: os.environ.get(n, "").strip() for n in
-             ("WAR_WEBHOOK", "RULES_WEBHOOK", "LOG_WEBHOOK", "DONO_WEBHOOK", "LEADER_WEBHOOK")}
+             ("WAR_WEBHOOK", "RULES_WEBHOOK", "LOG_WEBHOOK", "DONO_WEBHOOK", "LEADER_WEBHOOK", "BASES_WEBHOOK")}
     img = None
     for name, url in hooks.items():
         if not url or done.get(name) == AVATAR_VERSION:
@@ -887,7 +938,7 @@ def main():
     clan = coc(f"/clans/{q(CLAN_TAG)}")
     for job in (lambda: job_war(state, clan), lambda: job_members(state, clan),
                 lambda: job_donations(state, clan), lambda: job_raid(state, clan),
-                lambda: job_activity(state, clan), lambda: job_news(state, clan), lambda: job_season(state, clan), lambda: job_mvp(state),
+                lambda: job_activity(state, clan), lambda: job_news(state, clan), lambda: job_season(state, clan), lambda: job_mvp(state), lambda: job_bases(state),
                 lambda: job_avatar(state)):
         try:                                   # one broken feature never stops the others
             job()
