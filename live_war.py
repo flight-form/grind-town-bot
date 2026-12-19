@@ -612,7 +612,7 @@ def job_donations(state, clan):
               f("Last week", f"{last:,}" if last else "-"),
               f("Donors", f"{sum(1 for m in members if m.get('donations', 0) > 0)} / {len(members)}"),
               f("Top donors", "\n".join(lines), False)]
-    emb, fl = styled("Weekly Donations", "", fields, banner=title_banner(clan, "DONATIONS"),
+    emb, fl = styled("Weekly Donations", "", fields,
                      meter=split_meter(total, max(total, last)) if last else None, foot="resets Monday")
     send(DONO_HOOK, emb, png=fl)
     state["dono_last_total"] = total
@@ -697,7 +697,7 @@ def job_news(state, clan):
     if snap["streak"] > old.get("streak", 0) and snap["streak"] % 5 == 0:
         lines.append(f"**{snap['streak']} war wins in a row**")
     if lines:
-        emb, fl = styled("Clan News", "\n".join(lines), [], banner=title_banner(clan, "CLAN NEWS"))
+        emb, fl = styled("Clan News", "\n".join(lines), [])
         send(WAR_HOOK, emb, png=fl)
         print("Posted clan news.")
 
@@ -747,7 +747,7 @@ def job_activity(state, clan):
         f("Inactive 3+ days", len(rows)),
         f("Inactive", clip("\n".join(inactive) or "Nobody"), False),
         f("Missed war hits", clip("\n".join(miss_lines[:8]) or "Nobody yet"), False),
-    ], banner=title_banner(clan, "LEADER REPORT"), meter=split_meter(active, len(tags)), foot="leaders only")
+    ], meter=split_meter(active, len(tags)), foot="leaders only")
     if state.get("report_msg"):
         delete(LEADER_HOOK, state["report_msg"])
     state["report_msg"] = send(LEADER_HOOK, embeds, png=fl)
