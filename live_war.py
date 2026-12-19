@@ -261,8 +261,9 @@ def battle_embeds(war, is_cwl):
         "color": color,
         "fields": score_fields(war) + [
             {"name": "Attacks used", "value": f"{used} / {total}", "inline": True},
-            {"name": f"Still need to attack ({len(left)})",
-             "value": short_list(left) or "Everyone has attacked!", "inline": False},
+            {"name": "Still need to attack",
+             "value": (f"{len(left)} member{'s' if len(left) != 1 else ''}" if left else "Everyone has attacked!"),
+             "inline": True},
         ],
         "footer": footer("battle day"),
         "timestamp": NOW.isoformat(),
@@ -476,8 +477,8 @@ def job_raid(state):
         {"name": "Top raiders", "value": clip("\n".join(lines) or "Nobody yet"), "inline": False},
     ]
     if live:
-        fields.append({"name": f"Haven't raided yet ({len(not_yet)})",
-                       "value": short_list(sorted(not_yet, key=str.lower)) or "Everyone has raided!",
+        fields.append({"name": "Haven't raided yet",
+                       "value": (f"{len(not_yet)} member{'s' if len(not_yet) != 1 else ''}" if not_yet else "Everyone has raided!"),
                        "inline": False})
         title, desc, color = "Raid Weekend", f"Raids end {rel(season['endTime'])}. Use all your attacks!", YELLOW
     else:
