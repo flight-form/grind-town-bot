@@ -195,28 +195,44 @@ def header(war, is_cwl):
     }
 
 
+DIVIDER = {"url": "https://raw.githubusercontent.com/flight-form/grind-town-bot/main/divider.png"}
+
+
+def f(name, value, inline=True):
+    return {"name": name, "value": str(value), "inline": inline}
+
+
+def plural(n, word):
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
+def avg_th(side):
+    ths = [m.get("townhallLevel", 0) for m in side.get("members", [])]
+    return f"{sum(ths) / len(ths):.1f}" if ths else "?"
+
+
+def triples_on(side):
+    return sum(1 for m in side.get("members", [])
+               if (m.get("bestOpponentAttack") or {}).get("stars") == 3)
+
+
 def prep_embeds(war, is_cwl):
     us, them = war["clan"], war["opponent"]
     size = war.get("teamSize", len(us.get("members", [])))
-    th_us = sorted((m.get("townhallLevel", 0) for m in us.get("members", [])), reverse=True)
-    th_them = sorted((m.get("townhallLevel", 0) for m in them.get("members", [])), reverse=True)
-
-    def th_mix(ths):
-        counts = {}
-        for t in ths:
-            counts[t] = counts.get(t, 0) + 1
-        return "  ".join(f"TH{t}\u00d7{c}" for t, c in sorted(counts.items(), reverse=True)) or "?"
-
     e = header(war, is_cwl)
     e.update({
         "title": "Preparation Day",
-        "description": f"War found! Battle day starts {rel(war['startTime'])}.\n"
-                       f"Set your war base and scout the enemy.",
+        "description": "War found! Set your war base and scout the enemy.",
         "color": YELLOW,
         "fields": [
-            {"name": "Matchup", "value": f"{size} v {size}", "inline": True},
-            {"name": "Enemy clan", "value": f"Level {them.get('clanLevel', '?')}", "inline": True},
+            f("Battle starts", rel(war["startTime"])),
+            f("Matchup", f"{size} v {size}"),
+            f("Attacks each", per_member(war)),
+            f("Our avg TH", avg_th(us)),
+            f("Their avg TH", avg_th(them)),
+            f("Enemy clan level", them.get("clanLevel", "?")),
         ],
+        "image": DIVIDER,
         "footer": footer("prep day"),
         "timestamp": NOW.isoformat(),
     })
@@ -230,92 +246,73 @@ def battle_embeds(war, is_cwl):
     total = size * per
     used = us.get("attacks", 0)
     status, margin, unit = standing(war)
-    margin_txt = "" if status == "Tied" else (f" by **{margin}** star{'s' if margin != 1 else ''}"
+    margin_txt = "" if status == "Tied" else (f" by **{plural(margin, 'star')}**"
                                               if unit == "stars" else f" by **{margin:.1f}%**")
     color = GREEN if status == "Winning" else RED if status == "Losing" else YELLOW
-
-    our_atk = all_attacks(us)
-    breakdown = {3: 0, 2: 0, 1: 0, 0: 0}
-    for a in our_atk:
-        breakdown[a.get("stars", 0)] += 1
-
-    # enemy bases we haven't 3-starred yet
-    open_targets = []
-    for m in sorted(them.get("members", []), key=lambda m: m.get("mapPosition", 0)):
-        best = m.get("bestOpponentAttack")
-        if not best or best.get("stars", 0) < 3:
-            have = best.get("stars", 0) if best else 0
-            open_targets.append(f"`#{m['mapPosition']:>2}` TH{m.get('townhallLevel', '?')} \u2014 "
-                                + ("not hit yet" if not best else f"best {stars(have)}"))
-    # who still has attacks
-    left = []
-    for m in sorted(us.get("members", []), key=lambda m: m.get("mapPosition", 0)):
-        n = per - len(m.get("attacks", []) or [])
-        if n > 0:
-            left.append(f"{m['name']} ({n})")
+    atks = all_attacks(us)
+    trip = sum(1 for a in atks if a.get("stars") == 3)
+    avg = sum(a.get("stars", 0) for a in atks) / len(atks) if atks else 0
+    waiting = sum(1 for m in us.get("members", []) if per - len(m.get("attacks", []) or []) > 0)
+    max_stars = size * 3
 
     e = header(war, is_cwl)
     e.update({
         "title": "Battle Day",
-        "description": f"**{status}**{margin_txt} \u2022 ends {rel(war['endTime'])}",
+        "description": f"**{status}**{margin_txt}",
         "color": color,
-        "fields": score_fields(war) + [
-            {"name": "Attacks used", "value": f"{used} / {total}", "inline": True},
-            {"name": "Still need to attack",
-             "value": (f"{len(left)} member{'s' if len(left) != 1 else ''}" if left else "Everyone has attacked!"),
-             "inline": True},
+        "fields": [
+            f(us["name"], f"**{us.get('stars', 0)}** / {max_stars} stars\n{us.get('destructionPercentage', 0):.1f}%"),
+            f(them["name"], f"**{them.get('stars', 0)}** / {max_stars} stars\n{them.get('destructionPercentage', 0):.1f}%"),
+            f("War ends", rel(war["endTime"])),
+            f("Our attacks", f"{used} / {total}"),
+            f("Their attacks", f"{them.get('attacks', 0)} / {total}"),
+            f("Attacks left", total - used),
+            f("Our triples", f"{trip} ({triples_on(them)}/{size} bases cleared)"),
+            f("Avg stars per hit", f"{avg:.2f}"),
+            f("Still need to attack", plural(waiting, "member") if waiting else "Everyone!"),
         ],
+        "image": DIVIDER,
         "footer": footer("battle day"),
         "timestamp": NOW.isoformat(),
     })
-
-    # recent attacks feed (both sides)
-    names = {m["tag"]: m for m in us.get("members", []) + them.get("members", [])}
-    feed = []
-    for a in all_attacks(us) + all_attacks(them):
-        feed.append(a)
-    feed.sort(key=lambda a: a.get("order", 0), reverse=True)
-    lines = []
-    for a in feed[:8]:
-        ours = a["attacker"]["tag"] in {m["tag"] for m in us.get("members", [])}
-        d = names.get(a.get("defenderTag"), {})
-        who = "`US  `" if ours else "`THEM`"
-        lines.append(f"{who} **{a['attacker']['name']}** hit #{d.get('mapPosition', '?')} \u2014 "
-                     f"{stars(a.get('stars', 0))}, {a.get('destructionPercentage', 0)}%")
     return [e]
 
 
 def result_embeds(war, is_cwl, clan=None):
     us, them = war["clan"], war["opponent"]
     per = per_member(war)
+    size = war.get("teamSize", len(us.get("members", [])))
     status, margin, unit = standing(war)
     title = {"Winning": "Victory!", "Losing": "Defeat", "Tied": "Draw"}[status]
     color = {"Winning": GREEN, "Losing": RED, "Tied": YELLOW}[status]
-
     members = us.get("members", [])
-    def score(m):
-        atks = m.get("attacks", []) or []
-        return (sum(a.get("stars", 0) for a in atks),
-                sum(a.get("destructionPercentage", 0) for a in atks))
-    mvp = max(members, key=score) if members else None
-    triples = [a for a in all_attacks(us) if a.get("stars") == 3]
-    missed = [f"{m['name']} ({per - len(m.get('attacks', []) or [])})"
-              for m in members if per - len(m.get("attacks", []) or []) > 0]
 
+    def score(m):
+        a = m.get("attacks", []) or []
+        return (sum(x.get("stars", 0) for x in a), sum(x.get("destructionPercentage", 0) for x in a))
+    mvp = max(members, key=score) if members else None
+    atks = all_attacks(us)
+    avg = sum(a.get("stars", 0) for a in atks) / len(atks) if atks else 0
+    missed = sum(max(0, per - len(m.get("attacks", []) or [])) for m in members)
+    rec = (f"{clan.get('warWins', 0)}-{clan.get('warLosses', 0)}-{clan.get('warTies', 0)}"
+           if clan and not is_cwl else "CWL")
     e = header(war, is_cwl)
     e.update({
         "title": title,
-        "description": f"Final: **{us.get('stars', 0)} - {them.get('stars', 0)}**",
+        "description": f"Final score **{us.get('stars', 0)} - {them.get('stars', 0)}**",
         "color": color,
-        "fields": score_fields(war) + [
-            {"name": "MVP", "value": (f"**{mvp['name']}** \u2014 {score(mvp)[0]} stars, "
-                                      f"{score(mvp)[1]:.0f}% total") if mvp else "\u2014", "inline": True},
-        ] + ([{"name": "Record",
-               "value": f"{clan.get('warWins', 0)}-{clan.get('warLosses', 0)} \u2022 streak {clan.get('warWinStreak', 0)}",
-               "inline": True}] if clan and not is_cwl else []) + [
-            {"name": f"Missed attacks ({len(missed)})",
-             "value": clip(", ".join(missed) or "Nobody, perfect war!"), "inline": False},
+        "fields": [
+            f(us["name"], f"**{us.get('stars', 0)}** stars\n{us.get('destructionPercentage', 0):.1f}%"),
+            f(them["name"], f"**{them.get('stars', 0)}** stars\n{them.get('destructionPercentage', 0):.1f}%"),
+            f("MVP", f"**{mvp['name']}**\n{score(mvp)[0]} stars, {score(mvp)[1]:.0f}%" if mvp else "-"),
+            f("Our triples", f"{sum(1 for a in atks if a.get('stars') == 3)} ({triples_on(them)}/{size} cleared)"),
+            f("Avg stars per hit", f"{avg:.2f}"),
+            f("Attacks used", f"{us.get('attacks', 0)} / {size * per}"),
+            f("Missed attacks", missed),
+            f("War record", rec),
+            f("Win streak", clan.get("warWinStreak", 0) if clan and not is_cwl else "-"),
         ],
+        "image": DIVIDER,
         "footer": footer("final"),
         "timestamp": NOW.isoformat(),
     })
@@ -471,22 +468,28 @@ def job_raid(state):
     roster = state.get("members") or {}
     unused = [m.get("attackLimit", 5) + m.get("bonusAttackLimit", 0) - m.get("attacks", 0) for m in raiders]
     not_yet = [n for t, n in roster.items() if t not in raided]
+    atk_total = season.get("totalAttacks", 0)
+    loot = season.get("capitalTotalLoot", 0)
     fields = [
-        {"name": "Capital gold looted", "value": f"{season.get('capitalTotalLoot', 0):,}", "inline": True},
-        {"name": "Attacks used", "value": str(season.get("totalAttacks", 0)), "inline": True},
-        {"name": "Top raiders", "value": clip("\n".join(lines) or "Nobody yet"), "inline": False},
+        f("Capital gold looted", f"{loot:,}"),
+        f("Attacks used", atk_total),
+        f("Gold per attack", f"{loot // atk_total:,}" if atk_total else "-"),
+        f("Raids completed", season.get("raidsCompleted", 0)),
+        f("Districts destroyed", season.get("enemyDistrictsDestroyed", 0)),
+        f("Raiders", f"{len(raiders)} / {len(roster) or 50}"),
+        f("Top raiders", clip("\n".join(lines) or "Nobody yet"), False),
     ]
     if live:
-        fields.append({"name": "Haven't raided yet",
-                       "value": (f"{len(not_yet)} member{'s' if len(not_yet) != 1 else ''}" if not_yet else "Everyone has raided!"),
-                       "inline": False})
-        title, desc, color = "Raid Weekend", f"Raids end {rel(season['endTime'])}. Use all your attacks!", YELLOW
+        fields.append(f("Haven't raided yet", plural(len(not_yet), "member") if not_yet else "Everyone!"))
+        fields.append(f("Raids end", rel(season["endTime"])))
+        title, desc, color = "Raid Weekend", "Use all your attacks!", YELLOW
     else:
-        fields.append({"name": "Raid medals", "value": f"Offense {season.get('offensiveReward', 0):,} "
-                       f"\u2022 Defense {season.get('defensiveReward', 0):,}", "inline": False})
+        fields += [f("Offense medals", f"{season.get('offensiveReward', 0):,}"),
+                   f("Defense medals", f"{season.get('defensiveReward', 0):,}"),
+                   f("Unused attacks", sum(unused))]
         title, desc, color = "Raid Weekend Results", "Raid weekend is over.", GREEN
     embeds = [{"title": title, "description": desc, "color": color, "fields": fields,
-               "footer": footer("raid weekend"), "timestamp": NOW.isoformat()}]
+               "image": DIVIDER, "footer": footer("raid weekend"), "timestamp": NOW.isoformat()}]
     if rs.get("key") == key and rs.get("live") == live and rs.get("msg_id") and not REPOST:
         try:
             edit(WAR_HOOK, rs["msg_id"], embeds)
@@ -499,6 +502,35 @@ def job_raid(state):
         delete(WAR_HOOK, rs["msg_id"])
     rs.update(key=key, live=live, msg_id=new_id, done=not live)
     print("Posted raid card.")
+
+
+# ================================================================ clan news
+def job_news(state, clan):
+    """Shout-outs: TH upgrades, clan level, war league, win streak milestones."""
+    if not clan:
+        return
+    snap = {"level": clan.get("clanLevel"), "league": (clan.get("warLeague") or {}).get("name"),
+            "streak": clan.get("warWinStreak", 0),
+            "th": {m["tag"]: m.get("townHallLevel") for m in clan.get("memberList", [])}}
+    old = state.get("news")
+    state["news"] = snap
+    if not old:
+        return
+    lines = []
+    for m in clan.get("memberList", []):
+        was, now = old["th"].get(m["tag"]), m.get("townHallLevel")
+        if was and now and now > was:
+            lines.append(f"**{m['name']}** upgraded to Town Hall {now}")
+    if snap["level"] and old.get("level") and snap["level"] > old["level"]:
+        lines.append(f"The clan hit **level {snap['level']}**")
+    if snap["league"] and old.get("league") and snap["league"] != old["league"]:
+        lines.append(f"New war league: **{snap['league']}**")
+    if snap["streak"] > old.get("streak", 0) and snap["streak"] % 5 == 0:
+        lines.append(f"**{snap['streak']} war wins in a row**")
+    if lines:
+        send(WAR_HOOK, [{"title": "Clan News", "description": "\n".join(lines), "color": GREEN,
+                         "footer": footer(), "timestamp": NOW.isoformat()}])
+        print("Posted clan news.")
 
 
 # ================================================================ leader report
@@ -593,7 +625,8 @@ def main():
     clan = coc(f"/clans/{q(CLAN_TAG)}")
     for job in (lambda: job_war(state, clan), lambda: job_members(state, clan),
                 lambda: job_donations(state, clan), lambda: job_raid(state),
-                lambda: job_activity(state, clan), lambda: job_avatar(state)):
+                lambda: job_activity(state, clan), lambda: job_news(state, clan),
+                lambda: job_avatar(state)):
         try:                                   # one broken feature never stops the others
             job()
         except SystemExit:
