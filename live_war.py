@@ -30,6 +30,7 @@ API = os.environ.get("COC_API", "https://cocproxy.royaleapi.dev/v1")
 TOKEN = os.environ["COC_TOKEN"]
 WAR_HOOK = os.environ["WAR_WEBHOOK"].strip()
 LOG_HOOK = os.environ.get("LOG_WEBHOOK", "").strip()
+LEADER_HOOK = os.environ.get("LEADER_WEBHOOK", "").strip()
 DONO_HOOK = os.environ.get("DONO_WEBHOOK", "").strip() or WAR_HOOK
 STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.json")
 
@@ -288,7 +289,7 @@ def battle_embeds(war, is_cwl):
     return embeds
 
 
-def result_embeds(war, is_cwl):
+def result_embeds(war, is_cwl, clan=None):
     us, them = war["clan"], war["opponent"]
     per = per_member(war)
     status, margin, unit = standing(war)
@@ -315,6 +316,10 @@ def result_embeds(war, is_cwl):
                                       f"{score(mvp)[1]:.0f}% total") if mvp else "\u2014", "inline": True},
             {"name": "3-star hits", "value": str(len(triples)), "inline": True},
             {"name": "Attacks used", "value": f"{us.get('attacks', 0)} / {len(members) * per}", "inline": True},
+        ] + ([{"name": "Clan war record",
+               "value": f"{clan.get('warWins', 0)} wins \u2022 {clan.get('warLosses', 0)} losses \u2022 "
+                        f"{clan.get('warTies', 0)} ties \u2022 streak {clan.get('warWinStreak', 0)}",
+               "inline": False}] if clan and not is_cwl else []) + [
             {"name": f"Missed attacks ({len(missed)})",
              "value": clip(", ".join(missed) or "Nobody, perfect war!"), "inline": False},
         ],
@@ -324,17 +329,17 @@ def result_embeds(war, is_cwl):
     return [e]
 
 
-def war_embeds(war, is_cwl):
+def war_embeds(war, is_cwl, clan=None):
     s = war["state"]
     if s == "preparation":
         return prep_embeds(war, is_cwl)
     if s == "inWar":
         return battle_embeds(war, is_cwl)
-    return result_embeds(war, is_cwl)
+    return result_embeds(war, is_cwl, clan)
 
 
 # ================================================================ jobs
-def job_war(state):
+def job_war(state, clan=None):
     war, is_cwl = find_war()
     ws = state.setdefault("war", {})
     if not war:
@@ -347,7 +352,7 @@ def job_war(state):
         print("War finished, recap already posted.")
         return
 
-    embeds = war_embeds(war, is_cwl)
+    embeds = war_embeds(war, is_cwl, clan)
     if same and ws.get("stage") == stage and ws.get("msg_id"):
         try:
             edit(WAR_HOOK, ws["msg_id"], embeds)
@@ -385,14 +390,27 @@ def job_war(state):
                 ws["reminder_ids"] = [rid]
                 print(f"Sent {mark}h reminder.")
                 break
+    # every attack counts as activity
+    act = state.setdefault("activity", {})
+    for m in war["clan"].get("members", []):
+        if m.get("attacks"):
+            act.setdefault(m["tag"], {})["since"] = NOW.isoformat()
+    if stage == "warEnded" and ws.get("counted") != key:
+        per = per_member(war)
+        missed = state.setdefault("missed", {})
+        for m in war["clan"].get("members", []):
+            n = per - len(m.get("attacks", []) or [])
+            if n > 0:
+                rec = missed.setdefault(m["tag"], {"name": m["name"], "wars": 0, "hits": 0})
+                rec.update(name=m["name"], wars=rec["wars"] + 1, hits=rec["hits"] + n)
+        ws["counted"] = key
     if stage == "warEnded":
         for rid in ws.get("reminder_ids", []):
             delete(WAR_HOOK, rid)
         ws["reminder_ids"] = []
 
 
-def job_members(state):
-    clan = coc(f"/clans/{q(CLAN_TAG)}")
+def job_members(state, clan):
     if not clan:
         return clan
     now_members = {m["tag"]: m["name"] for m in clan.get("memberList", [])}
@@ -439,6 +457,113 @@ def job_donations(state, clan):
     print("Posted donation leaderboard.")
 
 
+# ================================================================ raid weekend
+def job_raid(state):
+    data = coc(f"/clans/{q(CLAN_TAG)}/capitalraidseasons?limit=1")
+    season = (data or {}).get("items", [None])[0] if data and data.get("items") else None
+    rs = state.setdefault("raid", {})
+    if not season:
+        return
+    key, live = season["startTime"], season.get("state") == "ongoing"
+    if rs.get("key") == key and rs.get("done"):
+        return
+    if not live and rs.get("key") != key:
+        return                                   # an old raid we never tracked
+    raiders = sorted(season.get("members", []) or [],
+                     key=lambda m: m.get("capitalResourcesLooted", 0), reverse=True)
+    lines = [f"`{i + 1:>2}.` **{m['name']}** \u2014 {m.get('capitalResourcesLooted', 0):,} gold "
+             f"({m.get('attacks', 0)}/{m.get('attackLimit', 5) + m.get('bonusAttackLimit', 0)} attacks)"
+             for i, m in enumerate(raiders[:10])]
+    raided = {m["tag"] for m in raiders}
+    roster = state.get("members") or {}
+    unused = [m.get("attackLimit", 5) + m.get("bonusAttackLimit", 0) - m.get("attacks", 0) for m in raiders]
+    not_yet = [n for t, n in roster.items() if t not in raided]
+    fields = [
+        {"name": "Capital gold looted", "value": f"{season.get('capitalTotalLoot', 0):,}", "inline": True},
+        {"name": "Attacks used", "value": str(season.get("totalAttacks", 0)), "inline": True},
+        {"name": "Raids completed", "value": str(season.get("raidsCompleted", 0)), "inline": True},
+        {"name": f"Top raiders ({len(raiders)} raided)", "value": clip("\n".join(lines) or "Nobody yet"), "inline": False},
+    ]
+    if live:
+        fields.append({"name": f"Haven't raided yet ({len(not_yet)})",
+                       "value": clip(", ".join(sorted(not_yet, key=str.lower)) or "Everyone has raided!"),
+                       "inline": False})
+        title, desc, color = "Raid Weekend", f"Raids end {rel(season['endTime'])}. Use all your attacks!", YELLOW
+    else:
+        fields.append({"name": "Raid medals", "value": f"Offense {season.get('offensiveReward', 0):,} "
+                       f"\u2022 Defense {season.get('defensiveReward', 0):,}", "inline": False})
+        if sum(unused):
+            fields.append({"name": "Unused attacks", "value": str(sum(unused)), "inline": True})
+        title, desc, color = "Raid Weekend Results", "Raid weekend is over. Nice work everyone.", GREEN
+    embeds = [{"title": title, "description": desc, "color": color, "fields": fields,
+               "footer": footer("raid weekend"), "timestamp": NOW.isoformat()}]
+    if rs.get("key") == key and rs.get("live") == live and rs.get("msg_id"):
+        try:
+            edit(WAR_HOOK, rs["msg_id"], embeds)
+            print("Updated raid card.")
+            return
+        except urllib.error.HTTPError:
+            pass
+    new_id = send(WAR_HOOK, embeds)
+    if rs.get("msg_id"):
+        delete(WAR_HOOK, rs["msg_id"])
+    rs.update(key=key, live=live, msg_id=new_id, done=not live)
+    print("Posted raid card.")
+
+
+# ================================================================ leader report
+def job_activity(state, clan):
+    """Spot inactive members: trophies, builder trophies, XP level or donations
+    changing (or a war attack) counts as activity."""
+    if not clan:
+        return
+    act = state.setdefault("activity", {})
+    tags = set()
+    for m in clan.get("memberList", []):
+        tags.add(m["tag"])
+        sig = [m.get("trophies", 0), m.get("builderBaseTrophies", 0), m.get("expLevel", 0),
+               m.get("donations", 0), m.get("donationsReceived", 0)]
+        rec = act.setdefault(m["tag"], {})
+        old = rec.get("sig")
+        changed = old is None or sig[:3] != old[:3] or sig[3] > old[3] or sig[4] > old[4]
+        if changed or "since" not in rec:
+            rec["since"] = NOW.isoformat()
+        rec["sig"], rec["name"] = sig, m["name"]
+    for t in list(act):
+        if t not in tags:
+            del act[t]
+
+    # once a day, around 6pm Eastern (23:00 UTC)
+    today = NOW.strftime("%Y-%m-%d")
+    if not LEADER_HOOK or NOW.hour < 23 or state.get("report_day") == today:
+        return
+    rows = []
+    for t, rec in act.items():
+        days = (NOW - datetime.datetime.fromisoformat(rec["since"])).total_seconds() / 86400
+        if days >= 3:
+            rows.append((days, rec["name"]))
+    rows.sort(reverse=True)
+    inactive = [f"**{n}** \u2014 {int(d)} days" + ("  (KICK)" if d >= 7 else "") for d, n in rows]
+    missed = sorted(((r["wars"], r["hits"], r["name"]) for t, r in state.get("missed", {}).items()
+                     if t in tags), reverse=True)
+    miss_lines = [f"**{n}** \u2014 missed hits in {w} war{'s' if w != 1 else ''} ({h} total)"
+                  for w, h, n in missed[:15]]
+    embeds = [{
+        "title": "Daily Leader Report",
+        "description": f"{len(tags)}/50 members. Inactive = no trophy, XP, donation or war activity.",
+        "color": GREY,
+        "fields": [
+            {"name": f"Inactive 3+ days ({len(inactive)})", "value": clip("\n".join(inactive) or "Nobody, clan is active!"), "inline": False},
+            {"name": "Missed war attacks (all tracked wars)", "value": clip("\n".join(miss_lines) or "Nobody yet"), "inline": False},
+        ],
+        "footer": footer("leaders only"), "timestamp": NOW.isoformat()}]
+    if state.get("report_msg"):
+        delete(LEADER_HOOK, state["report_msg"])
+    state["report_msg"] = send(LEADER_HOOK, embeds)
+    state["report_day"] = today
+    print("Posted leader report.")
+
+
 # ================================================================ main
 def main():
     try:
@@ -449,9 +574,16 @@ def main():
         state = {"war": {"key": state.get("war_id"), "stage": state.get("stage"),
                          "msg_id": state.get("msg_id")}}
 
-    job_war(state)
-    clan = job_members(state)
-    job_donations(state, clan)
+    clan = coc(f"/clans/{q(CLAN_TAG)}")
+    for job in (lambda: job_war(state, clan), lambda: job_members(state, clan),
+                lambda: job_donations(state, clan), lambda: job_raid(state),
+                lambda: job_activity(state, clan)):
+        try:                                   # one broken feature never stops the others
+            job()
+        except SystemExit:
+            raise
+        except Exception as e:
+            print(f"Job failed: {e!r}")
 
     with open(STATE_FILE, "w") as f:
         json.dump(state, f, indent=1, sort_keys=True)

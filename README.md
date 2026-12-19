@@ -5,3 +5,5 @@ Runs every ~10 minutes on GitHub Actions and posts to the Grind Town Discord:
 - End-of-war recap with MVP and missed attacks
 - Weekly donation leaderboard (Sunday night)
 - Member join/leave log (optional `LOG_WEBHOOK` secret)
+- Raid Weekend card (live, then results)
+- Daily leader report: inactive members + repeat war-missers (optional `LEADER_WEBHOOK` secret)
