@@ -2,6 +2,7 @@
  "activity": {
   "#228GRC0UL": {
    "name": "Vital",
+   "role": "member",
    "sig": [
     85,
     3053,
@@ -13,6 +14,7 @@
   },
   "#2QCCCJ9V": {
    "name": "RABBY",
+   "role": "member",
    "sig": [
     0,
     2651,
@@ -24,6 +26,7 @@
   },
   "#800QJGC9Y": {
    "name": "Aditya Lahane",
+   "role": "coLeader",
    "sig": [
     58,
     3251,
@@ -35,6 +38,7 @@
   },
   "#80PPGC0QC": {
    "name": "YUKI mini",
+   "role": "member",
    "sig": [
     437,
     1130,
@@ -46,6 +50,7 @@
   },
   "#88P8YC0L9": {
    "name": "Buen",
+   "role": "member",
    "sig": [
     410,
     2714,
@@ -57,6 +62,7 @@
   },
   "#92QYCY2CV": {
    "name": "\u26a1\ufe0fSir Vamus\u26a1\ufe0f",
+   "role": "member",
    "sig": [
     0,
     2666,
@@ -68,6 +74,7 @@
   },
   "#9J99R9G09": {
    "name": "sealteam3white",
+   "role": "member",
    "sig": [
     0,
     3040,
@@ -79,6 +86,7 @@
   },
   "#9LY88Q2YP": {
    "name": "NIDHI SONI",
+   "role": "member",
    "sig": [
     0,
     2880,
@@ -90,6 +98,7 @@
   },
   "#9U2JYPR08": {
    "name": "joto",
+   "role": "member",
    "sig": [
     474,
     3259,
@@ -101,6 +110,7 @@
   },
   "#9Y2QQJJ98": {
    "name": "The Warrior",
+   "role": "member",
    "sig": [
     0,
     3262,
@@ -112,6 +122,7 @@
   },
   "#G22VU00L9": {
    "name": "nadyanz16",
+   "role": "member",
    "sig": [
     0,
     2722,
@@ -123,6 +134,7 @@
   },
   "#G8P2P8L2G": {
    "name": "GOEzethes11",
+   "role": "member",
    "sig": [
     74,
     2700,
@@ -130,10 +142,11 @@
     150,
     58
    ],
-   "since": "2026-12-19T02:27:31.050695+00:00"
+   "since": "2026-12-19T02:28:23.117089+00:00"
   },
   "#G9GPQC0UL": {
    "name": "samsur",
+   "role": "member",
    "sig": [
     67,
     3882,
@@ -141,10 +154,11 @@
     0,
     0
    ],
-   "since": "2026-12-19T02:27:31.050695+00:00"
+   "since": "2026-12-19T02:28:23.117089+00:00"
   },
   "#G9R929YJC": {
    "name": "GR",
+   "role": "admin",
    "sig": [
     146,
     2386,
@@ -156,6 +170,7 @@
   },
   "#GVCGRRUUU": {
    "name": "__kal0_",
+   "role": "member",
    "sig": [
     0,
     2819,
@@ -167,6 +182,7 @@
   },
   "#L0VQ900CC": {
    "name": "hell yeah",
+   "role": "member",
    "sig": [
     0,
     1766,
@@ -178,6 +194,7 @@
   },
   "#L280RU8C9": {
    "name": "Leonida",
+   "role": "member",
    "sig": [
     0,
     3420,
@@ -189,6 +206,7 @@
   },
   "#L288P2GL": {
    "name": "Mr.oRyt!!!",
+   "role": "member",
    "sig": [
     98,
     3952,
@@ -200,6 +218,7 @@
   },
   "#L8UR092YR": {
    "name": "Gabby_050108",
+   "role": "member",
    "sig": [
     442,
     2411,
@@ -211,6 +230,7 @@
   },
   "#LGQ0GGLRC": {
    "name": "dripppp",
+   "role": "admin",
    "sig": [
     0,
     2653,
@@ -222,6 +242,7 @@
   },
   "#LPUJ2VUUC": {
    "name": "[CORE-ALEXA]",
+   "role": "member",
    "sig": [
     16,
     3612,
@@ -233,6 +254,7 @@
   },
   "#LQ8CG2CVG": {
    "name": "p\u00e3ll\u00e3b G\u00f8g\u00f8\u00ed",
+   "role": "member",
    "sig": [
     148,
     2378,
@@ -244,6 +266,7 @@
   },
   "#LRCQYQUQC": {
    "name": "ziad_kurd",
+   "role": "member",
    "sig": [
     89,
     3429,
@@ -255,6 +278,7 @@
   },
   "#LYGQ8GCQU": {
    "name": "PsYcH0_ViK\u00d7\u035c\u00d7",
+   "role": "member",
    "sig": [
     242,
     2727,
@@ -266,6 +290,7 @@
   },
   "#LYLUJLL9R": {
    "name": "rishu.gen",
+   "role": "member",
    "sig": [
     0,
     3076,
@@ -277,6 +302,7 @@
   },
   "#LYYVRR08G": {
    "name": "Ro",
+   "role": "member",
    "sig": [
     0,
     3213,
@@ -288,6 +314,7 @@
   },
   "#P2L20GL8": {
    "name": "john wilburn",
+   "role": "coLeader",
    "sig": [
     0,
     2941,
@@ -299,6 +326,7 @@
   },
   "#PL2R2VRVJ": {
    "name": "DeStInYsurvivor",
+   "role": "member",
    "sig": [
     322,
     2660,
@@ -310,6 +338,7 @@
   },
   "#PLGRRUYR": {
    "name": "evil49",
+   "role": "member",
    "sig": [
     100,
     4332,
@@ -321,6 +350,7 @@
   },
   "#PV2LQC9RG": {
    "name": "Cyst",
+   "role": "admin",
    "sig": [
     0,
     3656,
@@ -332,6 +362,7 @@
   },
   "#Q8VRRYQJ0": {
    "name": "sthiphanie",
+   "role": "member",
    "sig": [
     0,
     3286,
@@ -343,6 +374,7 @@
   },
   "#Q90CQPQJ2": {
    "name": "EJ",
+   "role": "leader",
    "sig": [
     363,
     2894,
@@ -350,10 +382,11 @@
     924,
     359
    ],
-   "since": "2026-12-19T02:27:31.050695+00:00"
+   "since": "2026-12-19T02:28:23.117089+00:00"
   },
   "#QC9UGLJ2P": {
    "name": "fc",
+   "role": "coLeader",
    "sig": [
     448,
     3400,
@@ -361,10 +394,11 @@
     131,
     0
    ],
-   "since": "2026-12-19T02:27:31.050695+00:00"
+   "since": "2026-12-19T02:28:23.117089+00:00"
   },
   "#QCUJ99Q90": {
    "name": "v4mz",
+   "role": "member",
    "sig": [
     0,
     3185,
@@ -376,6 +410,7 @@
   },
   "#QJ982JU80": {
    "name": "HotMac93",
+   "role": "member",
    "sig": [
     92,
     3427,
@@ -387,6 +422,7 @@
   },
   "#QJ9Q092QV": {
    "name": "D R \u4e48 K E N\u00b0\u4e97",
+   "role": "member",
    "sig": [
     247,
     2403,
@@ -394,10 +430,11 @@
     0,
     0
    ],
-   "since": "2026-12-19T02:27:31.050695+00:00"
+   "since": "2026-12-19T02:28:23.117089+00:00"
   },
   "#QLLG9RR2G": {
    "name": "natural rig",
+   "role": "member",
    "sig": [
     0,
     2779,
@@ -405,10 +442,11 @@
     55,
     0
    ],
-   "since": "2026-12-19T02:27:31.050695+00:00"
+   "since": "2026-12-19T02:28:23.117089+00:00"
   },
   "#QPVQR9RLC": {
    "name": "emon chakma",
+   "role": "member",
    "sig": [
     485,
     3082,
@@ -420,6 +458,7 @@
   },
   "#QQ0J0GRQP": {
    "name": "nobita",
+   "role": "member",
    "sig": [
     86,
     3704,
@@ -431,6 +470,7 @@
   },
   "#QU98QC0G9": {
    "name": "MrMetalMan100",
+   "role": "member",
    "sig": [
     0,
     1701,
@@ -442,6 +482,7 @@
   },
   "#QVPL0CQ2U": {
    "name": "\u1d05\u026a\u1d22\u1d1c\ua731\u1d00\u1d48\u02e3",
+   "role": "member",
    "sig": [
     0,
     2389,
@@ -453,6 +494,7 @@
   },
   "#QY9V9CU8G": {
    "name": "RYOMEN",
+   "role": "member",
    "sig": [
     308,
     2543,
@@ -464,6 +506,7 @@
   },
   "#QYLPQ889Y": {
    "name": "xoloty",
+   "role": "member",
    "sig": [
     0,
     2648,
@@ -471,10 +514,11 @@
     4,
     0
    ],
-   "since": "2026-12-19T02:27:31.050695+00:00"
+   "since": "2026-12-19T02:28:23.117089+00:00"
   },
   "#Y9PRVL0VC": {
    "name": "shuvo kazi",
+   "role": "member",
    "sig": [
     0,
     2569,
@@ -486,6 +530,7 @@
   },
   "#YC92GUGVG": {
    "name": "Teuflischen",
+   "role": "member",
    "sig": [
     491,
     3254,
@@ -493,10 +538,11 @@
     0,
     146
    ],
-   "since": "2026-12-19T02:27:31.050695+00:00"
+   "since": "2026-12-19T02:28:23.117089+00:00"
   },
   "#YCUL9P2JG": {
    "name": "izzy",
+   "role": "member",
    "sig": [
     166,
     4163,
@@ -508,6 +554,7 @@
   },
   "#YJR9VLVQ8": {
    "name": "shhhhtoney",
+   "role": "member",
    "sig": [
     321,
     3015,
@@ -519,6 +566,7 @@
   },
   "#YP0LLCRCR": {
    "name": "KholeK",
+   "role": "member",
    "sig": [
     229,
     2761,
@@ -526,10 +574,11 @@
     301,
     0
    ],
-   "since": "2026-12-19T02:27:31.050695+00:00"
+   "since": "2026-12-19T02:28:23.117089+00:00"
   },
   "#YQPJJL8CL": {
    "name": "Rohit Rai",
+   "role": "member",
    "sig": [
     0,
     2660,
@@ -541,6 +590,7 @@
   },
   "#YV2ULJUYC": {
    "name": "De_Tokz",
+   "role": "member",
    "sig": [
     391,
     2820,
@@ -672,7 +722,7 @@
   "msg_id": "1583664170975502400"
  },
  "report_day": "2026-12-19",
- "report_msg": "1583672106137288821",
+ "report_msg": "1583672322336886806",
  "repost": "white-1",
  "war": {
   "key": "20261217T171658.000Z",
