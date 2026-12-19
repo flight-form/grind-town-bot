@@ -533,27 +533,6 @@ def job_war(state, clan=None):
         ws.update({"key": key, "stage": stage, "msg_id": new_id})
         print(f"Posted new {stage} card.")
 
-    # reminders at 4h and 1h left
-    if stage == "inWar":
-        hours_left = (ts(war["endTime"]) - NOW).total_seconds() / 3600
-        per = per_member(war)
-        left = [m for m in war["clan"].get("members", []) if per - len(m.get("attacks", []) or []) > 0]
-        for mark in (1, 4):          # smallest window that applies, so the title is right
-            if hours_left <= mark and mark not in ws.get("reminders", []) and left:
-                size = war.get("teamSize", len(war["clan"].get("members", [])))
-                total, used = size * per, war["clan"].get("attacks", 0)
-                emb, fl = styled(f"{mark} hour{'s' if mark > 1 else ''} left in war", "Get your attacks in!", [
-                    f("Ends", rel(war["endTime"])),
-                    f("Waiting on", plural(len(left), "member")),
-                    f("Attacks left", total - used)],
-                    banner=vs_banner(war), meter=split_meter(used, total), foot="reminder")
-                rid = send(WAR_HOOK, emb, png=fl)
-                for old in ws.get("reminder_ids", []):
-                    delete(WAR_HOOK, old)
-                ws["reminders"] = ws.get("reminders", []) + [m for m in (1, 4) if m >= mark]
-                ws["reminder_ids"] = [rid]
-                print(f"Sent {mark}h reminder.")
-                break
     # every attack counts as activity
     act = state.setdefault("activity", {})
     for m in war["clan"].get("members", []):
@@ -562,7 +541,8 @@ def job_war(state, clan=None):
     if stage == "warEnded" and ws.get("counted") != key:
         per = per_member(war)
         missed = state.setdefault("missed", {})
-        streaks = state.setdefault("no_attack_streak", {})
+        hist = state.setdefault("war_attacks", {})
+        skipped = []
         for m in war["clan"].get("members", []):
             used = len(m.get("attacks", []) or [])
             n = per - used
@@ -576,9 +556,18 @@ def job_war(state, clan=None):
                       triples=wk["triples"] + sum(1 for a in atks if a.get("stars") == 3),
                       pct=wk["pct"] + sum(a.get("destructionPercentage", 0) for a in atks),
                       hits=wk.get("hits", 0) + len(atks))
-            # wars in a row where they didn't attack at all
-            streaks[m["tag"]] = 0 if used else streaks.get(m["tag"], 0) + 1
+            # attacks in each regular war (CWL has 1 attack, so it's left out of the kick rule)
+            if not is_cwl:
+                hist[m["tag"]] = (hist.get(m["tag"], []) + [used])[-2:]
+            if used == 0:
+                skipped.append(m["name"])
         ws["counted"] = key
+        if skipped and LEADER_HOOK:
+            emb, fl = styled("Didn't attack last war", "Keep these members out of the next war.", [
+                f(f"{plural(len(skipped), 'member')} vs {war['opponent']['name']}",
+                  clip("\n".join(sorted(skipped, key=str.lower))), False)], foot="leaders only")
+            send(LEADER_HOOK, emb, png=fl)
+            print("Posted no-attack list.")
     if stage == "warEnded":
         for rid in ws.get("reminder_ids", []):
             delete(WAR_HOOK, rid)
@@ -871,9 +860,9 @@ def job_activity(state, clan):
     flagged = {n for _, n in rows}
     roles = {m["tag"]: m.get("role", "member") for m in clan.get("memberList", [])}
     names = {m["tag"]: m["name"] for m in clan.get("memberList", [])}
-    for t, k in sorted(state.get("no_attack_streak", {}).items(), key=lambda x: -x[1]):
-        if k >= 3 and roles.get(t) in ("member", "admin") and names[t] not in flagged:
-            inactive.append(f"**{names[t]}** \u2014 no attacks in {k} wars in a row")
+    for t, h in state.get("war_attacks", {}).items():
+        if len(h) == 2 and sum(h) <= 1 and roles.get(t) in ("member", "admin") and names.get(t) not in flagged:
+            inactive.append(f"**{names[t]}** \u2014 {plural(sum(h), 'attack')} in last 2 wars")
             rows.append((0, names[t]))
     missed = sorted(((r["wars"], r["hits"], r["name"]) for t, r in state.get("missed", {}).items()
                      if t in tags), reverse=True)
@@ -888,7 +877,7 @@ def job_activity(state, clan):
         f("Members", f"{len(tags)} / 50"),
         f("Active", active),
         f("Kick list", len(rows)),
-        f("Kick list (7+ days inactive or 3 wars with no attacks)", clip("\n".join(inactive) or "Nobody"), False),
+        f("Kick list (7+ days inactive or 1 or fewer attacks in last 2 wars)", clip("\n".join(inactive) or "Nobody"), False),
         f("Missed war hits", clip("\n".join(miss_lines[:8]) or "Nobody yet"), False),
         f("Ready for Elder (500+ donations, no missed hits)", clip(", ".join(ready) or "Nobody yet"), False),
     ], meter=split_meter(active, len(tags)), foot="leaders only")
