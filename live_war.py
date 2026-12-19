@@ -658,7 +658,6 @@ def job_raid(state, clan=None):
         title, desc, color = "Raid Weekend Results", "", GREEN
     max_atk = (len(roster) or 50) * 6
     embeds, png = styled(title, desc, fields,
-                         banner=title_banner(clan, "RAID WEEKEND") if clan else None,
                          meter=split_meter(atk_total, max_atk), foot="raid weekend")
     if rs.get("key") == key and rs.get("live") == live and rs.get("msg_id") and not REPOST:
         try:
