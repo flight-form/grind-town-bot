@@ -339,13 +339,13 @@ def job_war(state, clan=None):
         return
 
     embeds = war_embeds(war, is_cwl, clan)
-    if same and ws.get("stage") == stage and ws.get("msg_id"):
+    if same and ws.get("stage") == stage and ws.get("msg_id") and not REPOST:
         try:
             edit(WAR_HOOK, ws["msg_id"], embeds)
             print(f"Updated {stage} card.")
         except urllib.error.HTTPError:
             ws["msg_id"] = None
-    if not (same and ws.get("stage") == stage and ws.get("msg_id")):
+    if REPOST or not (same and ws.get("stage") == stage and ws.get("msg_id")):
         new_id = send(WAR_HOOK, embeds)
         if ws.get("msg_id"):
             delete(WAR_HOOK, ws["msg_id"])
@@ -480,7 +480,7 @@ def job_raid(state):
         title, desc, color = "Raid Weekend Results", "Raid weekend is over.", GREEN
     embeds = [{"title": title, "description": desc, "color": color, "fields": fields,
                "footer": footer("raid weekend"), "timestamp": NOW.isoformat()}]
-    if rs.get("key") == key and rs.get("live") == live and rs.get("msg_id"):
+    if rs.get("key") == key and rs.get("live") == live and rs.get("msg_id") and not REPOST:
         try:
             edit(WAR_HOOK, rs["msg_id"], embeds)
             print("Updated raid card.")
@@ -550,6 +550,7 @@ def job_activity(state, clan):
 # ================================================================ avatar
 AVATAR_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo_white.png")
 AVATAR_VERSION = "white-1"
+REPOST = False   # set in main(): repost cards once so they pick up a new avatar
 
 
 def job_avatar(state):
@@ -579,6 +580,9 @@ def main():
         state = {"war": {"key": state.get("war_id"), "stage": state.get("stage"),
                          "msg_id": state.get("msg_id")}}
 
+    global REPOST
+    REPOST = state.get("repost") != AVATAR_VERSION
+    state["repost"] = AVATAR_VERSION
     clan = coc(f"/clans/{q(CLAN_TAG)}")
     for job in (lambda: job_war(state, clan), lambda: job_members(state, clan),
                 lambda: job_donations(state, clan), lambda: job_raid(state),
