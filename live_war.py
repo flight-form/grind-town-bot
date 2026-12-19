@@ -34,7 +34,7 @@ LEADER_HOOK = os.environ.get("LEADER_WEBHOOK", "").strip()
 DONO_HOOK = os.environ.get("DONO_WEBHOOK", "").strip() or WAR_HOOK
 STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.json")
 
-GREEN, YELLOW, RED, GREY = 0x2BB24C, 0xFBC924, 0xE5484D, 0x5865F2
+GREEN = YELLOW = RED = GREY = 0xFFFFFF   # white edge on every card
 UA = {"User-Agent": "GrindTownBot/2.0"}
 NOW = datetime.datetime.now(datetime.timezone.utc)
 
