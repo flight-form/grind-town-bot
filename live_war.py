@@ -709,9 +709,10 @@ def job_activity(state, clan):
         return
     act = state.setdefault("activity", {})
     tags = set()
-    season = coc("/goldpass/seasons/current") or {}
-    season_start = ts(season["startTime"]) if season.get("startTime") else None
-    old_season = season_start and (NOW - season_start).days >= 7
+    if state.get("activity_v") != 2:            # undo the bad season backfill once
+        for rec in act.values():
+            rec["since"] = NOW.isoformat()
+        state["activity_v"] = 2
     for m in clan.get("memberList", []):
         tags.add(m["tag"])
         sig = [m.get("trophies", 0), m.get("builderBaseTrophies", 0), m.get("expLevel", 0),
@@ -719,12 +720,8 @@ def job_activity(state, clan):
         rec = act.setdefault(m["tag"], {})
         old = rec.get("sig")
         changed = old is not None and (sig[:3] != old[:3] or sig[3] > old[3] or sig[4] > old[4])
-        no_donos = sig[3] == 0 and sig[4] == 0
         if changed or "since" not in rec:
             rec["since"] = NOW.isoformat()
-        if not changed and no_donos and old_season:
-            # nothing given or received all season: inactive since the season started
-            rec["since"] = min(rec["since"], season_start.isoformat())
         rec["sig"], rec["name"], rec["role"] = sig, m["name"], m.get("role", "member")
     for t in list(act):
         if t not in tags:
