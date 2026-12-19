@@ -402,8 +402,8 @@ def job_members(state):
         return clan
     joined = [now_members[t] for t in now_members if t not in old]
     left = [old[t] for t in old if t not in now_members]
-    lines = [f"\u2795 **{n}** joined the clan" for n in joined] + \
-            [f"\u2796 **{n}** left the clan" for n in left]
+    lines = [f"**{n}** joined the clan" for n in joined] + \
+            [f"**{n}** left the clan" for n in left]
     if lines:
         send(LOG_HOOK, [{"description": clip("\n".join(lines), 3500), "color": GREY,
                          "footer": footer(f"{len(now_members)}/50 members"),
