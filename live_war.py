@@ -727,7 +727,8 @@ def job_activity(state, clan):
 
     # once a day, around 6pm Eastern (23:00 UTC)
     today = NOW.strftime("%Y-%m-%d")
-    if not LEADER_HOOK or NOW.hour < 23 or state.get("report_day") == today:
+    forced = os.environ.get("FORCE_REPORT") == "true"
+    if not LEADER_HOOK or (not forced and (NOW.hour < 23 or state.get("report_day") == today)):
         return
     rows = []
     for t, rec in act.items():
