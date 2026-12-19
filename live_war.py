@@ -747,7 +747,7 @@ def job_activity(state, clan):
     roles = {m["tag"]: m.get("role", "member") for m in clan.get("memberList", [])}
     names = {m["tag"]: m["name"] for m in clan.get("memberList", [])}
     for t, k in sorted(state.get("no_attack_streak", {}).items(), key=lambda x: -x[1]):
-        if k >= 3 and roles.get(t) == "member" and names[t] not in flagged:
+        if k >= 3 and t in roles and roles[t] != "leader" and names[t] not in flagged:
             inactive.append(f"**{names[t]}** \u2014 no attacks in {k} wars in a row")
             rows.append((0, names[t]))
     missed = sorted(((r["wars"], r["hits"], r["name"]) for t, r in state.get("missed", {}).items()
