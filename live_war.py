@@ -185,6 +185,64 @@ def vs_banner(war):
         return None
 
 
+def title_banner(side, text):
+    """Our emblem next to a big title, same look as the war banner. None on failure."""
+    try:
+        import io
+        from PIL import Image, ImageDraw, ImageFont
+        W, H, B = 1200, 300, 230
+        u = side.get("badgeUrls", {})
+        req = urllib.request.Request(u.get("large") or u.get("medium") or u.get("small"), headers=UA)
+        with urllib.request.urlopen(req, timeout=15) as r:
+            im = Image.open(io.BytesIO(r.read())).convert("RGBA")
+        im = im.crop(im.getbbox())
+        k = B / max(im.size)
+        im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+        size = 130
+        while size > 40 and ImageFont.truetype(FONT_FILE, size).getbbox(text)[2] > W - im.width - 140:
+            size -= 4
+        fnt = ImageFont.truetype(FONT_FILE, size)
+        tw = fnt.getbbox(text)[2]
+        x0 = (W - (im.width + 50 + tw)) // 2
+        out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        out.alpha_composite(im, (x0, (H - im.height) // 2))
+        ImageDraw.Draw(out).text((x0 + im.width + 50, H // 2), text, font=fnt, fill="white", anchor="lm")
+        buf = io.BytesIO()
+        out.save(buf, "PNG")
+        return buf.getvalue()
+    except Exception as e:
+        print(f"Banner skipped: {e!r}")
+        return None
+
+
+def styled(title, desc, fields, banner=None, meter=None, foot=""):
+    """Card in the house style: top box (title + banner), bottom box (stats + meter).
+    Returns (embeds, files) for send()/edit()."""
+    top = {"title": title, "color": GREEN}
+    if desc:
+        top["description"] = desc
+    body = {"color": GREEN, "fields": fields, "footer": footer(foot), "timestamp": NOW.isoformat()}
+    files = []
+    if banner:
+        top["image"] = {"url": "attachment://vs.png"}
+        files.append(("vs.png", banner))
+    body["image"] = {"url": "attachment://meter.png"} if meter else DIVIDER
+    if meter:
+        files.append(("meter.png", meter))
+    if not fields:
+        top.update(image=body["image"], footer=body["footer"], timestamp=body["timestamp"])
+        if banner:                       # banner wins the single image slot
+            top["image"] = {"url": "attachment://vs.png"}
+        return [top], files or None
+    return [top, body], files or None
+
+
+def split_meter(good, total):
+    total = max(total, 1)
+    g = max(0, min(1, good / total))
+    return meter_png([(g, (0x2B, 0xB2, 0x4C)), (1 - g, (0xFB, 0xC9, 0x24))])
+
+
 def war_meter(war):
     pct = war["clan"].get("destructionPercentage", 0) / 100     # green = our destruction
     return meter_png([(pct, (0x2B, 0xB2, 0x4C)), (1 - pct, (0xFB, 0xC9, 0x24))])
@@ -478,16 +536,17 @@ def job_war(state, clan=None):
     if stage == "inWar":
         hours_left = (ts(war["endTime"]) - NOW).total_seconds() / 3600
         per = per_member(war)
-        left = [f"{m['name']} ({per - len(m.get('attacks', []) or [])})"
-                for m in sorted(war["clan"].get("members", []), key=lambda m: m.get("mapPosition", 0))
-                if per - len(m.get("attacks", []) or []) > 0]
+        left = [m for m in war["clan"].get("members", []) if per - len(m.get("attacks", []) or []) > 0]
         for mark in (1, 4):          # smallest window that applies, so the title is right
             if hours_left <= mark and mark not in ws.get("reminders", []) and left:
-                rid = send(WAR_HOOK, [{
-                    "title": f"{mark} hour{'s' if mark > 1 else ''} left in war!",
-                    "description": f"War ends {rel(war['endTime'])}. If your name is here, attack now:\n\n"
-                                   + clip("\n".join(left), 3500),
-                    "color": RED, "footer": footer("reminder"), "timestamp": NOW.isoformat()}])
+                size = war.get("teamSize", len(war["clan"].get("members", [])))
+                total, used = size * per, war["clan"].get("attacks", 0)
+                emb, fl = styled(f"{mark} hour{'s' if mark > 1 else ''} left in war", "Get your attacks in!", [
+                    f("Ends", rel(war["endTime"])),
+                    f("Waiting on", plural(len(left), "member")),
+                    f("Attacks left", total - used)],
+                    banner=vs_banner(war), meter=split_meter(used, total), foot="reminder")
+                rid = send(WAR_HOOK, emb, png=fl)
                 for old in ws.get("reminder_ids", []):
                     delete(WAR_HOOK, old)
                 ws["reminders"] = ws.get("reminders", []) + [m for m in (1, 4) if m >= mark]
@@ -546,23 +605,23 @@ def job_donations(state, clan):
     if not top:
         state["dono_week"] = week
         return
-    medals = ["`1.`", "`2.`", "`3.`"]
-    lines = [f"{medals[i] if i < 3 else f'`{i + 1:>2}.`'} **{m['name']}** \u2014 "
-             f"{m['donations']:,} given / {m.get('donationsReceived', 0):,} received"
-             for i, m in enumerate(top)]
     total = sum(m.get("donations", 0) for m in members)
-    send(DONO_HOOK, [{
-        "title": "Weekly Donation Leaderboard",
-        "description": "\n".join(lines),
-        "color": YELLOW,
-        "fields": [{"name": "Clan total this week", "value": f"{total:,} troops", "inline": True}],
-        "footer": footer("resets Monday"), "timestamp": NOW.isoformat()}])
+    last = state.get("dono_last_total") or 0
+    lines = [f"{i + 1}. **{m['name']}** \u2014 {m['donations']:,}" for i, m in enumerate(top[:5])]
+    fields = [f("Clan total", f"{total:,}"),
+              f("Last week", f"{last:,}" if last else "-"),
+              f("Donors", f"{sum(1 for m in members if m.get('donations', 0) > 0)} / {len(members)}"),
+              f("Top donors", "\n".join(lines), False)]
+    emb, fl = styled("Weekly Donations", "", fields, banner=title_banner(clan, "DONATIONS"),
+                     meter=split_meter(total, max(total, last)) if last else None, foot="resets Monday")
+    send(DONO_HOOK, emb, png=fl)
+    state["dono_last_total"] = total
     state["dono_week"] = week
     print("Posted donation leaderboard.")
 
 
 # ================================================================ raid weekend
-def job_raid(state):
+def job_raid(state, clan=None):
     data = coc(f"/clans/{q(CLAN_TAG)}/capitalraidseasons?limit=1")
     season = (data or {}).get("items", [None])[0] if data and data.get("items") else None
     rs = state.setdefault("raid", {})
@@ -597,11 +656,10 @@ def job_raid(state):
         fields += [f("Medals", f"{season.get('offensiveReward', 0) + season.get('defensiveReward', 0):,}"),
                    f("Unused attacks", sum(unused))]
         title, desc, color = "Raid Weekend Results", "", GREEN
-    embeds = [{"title": title, "color": color, "fields": fields, **({"description": desc} if desc else {}),
-               "image": {"url": "attachment://meter.png"}, "footer": footer("raid weekend"), "timestamp": NOW.isoformat()}]
     max_atk = (len(roster) or 50) * 6
-    png = meter_png([(atk_total / max_atk, (0x2B, 0xB2, 0x4C)),
-                     (max(0, max_atk - atk_total) / max_atk, (0xFB, 0xC9, 0x24))])
+    embeds, png = styled(title, desc, fields,
+                         banner=title_banner(clan, "RAID WEEKEND") if clan else None,
+                         meter=split_meter(atk_total, max_atk), foot="raid weekend")
     if rs.get("key") == key and rs.get("live") == live and rs.get("msg_id") and not REPOST:
         try:
             edit(WAR_HOOK, rs["msg_id"], embeds, png)
@@ -640,8 +698,8 @@ def job_news(state, clan):
     if snap["streak"] > old.get("streak", 0) and snap["streak"] % 5 == 0:
         lines.append(f"**{snap['streak']} war wins in a row**")
     if lines:
-        send(WAR_HOOK, [{"title": "Clan News", "description": "\n".join(lines), "color": GREEN,
-                         "footer": footer(), "timestamp": NOW.isoformat()}])
+        emb, fl = styled("Clan News", "\n".join(lines), [], banner=title_banner(clan, "CLAN NEWS"))
+        send(WAR_HOOK, emb, png=fl)
         print("Posted clan news.")
 
 
@@ -680,20 +738,19 @@ def job_activity(state, clan):
     inactive = [f"**{n}** \u2014 {int(d)} days" + ("  (KICK)" if d >= 7 else "") for d, n in rows]
     missed = sorted(((r["wars"], r["hits"], r["name"]) for t, r in state.get("missed", {}).items()
                      if t in tags), reverse=True)
-    miss_lines = [f"**{n}** \u2014 missed hits in {w} war{'s' if w != 1 else ''} ({h} total)"
+    miss_lines = [f"**{n}** \u2014 {w} war{'s' if w != 1 else ''}, {h} hits"
                   for w, h, n in missed[:15]]
-    embeds = [{
-        "title": "Daily Leader Report",
-        "description": f"{len(tags)}/50 members. Inactive = no trophy, XP, donation or war activity.",
-        "color": GREY,
-        "fields": [
-            {"name": f"Inactive 3+ days ({len(inactive)})", "value": clip("\n".join(inactive) or "Nobody, clan is active!"), "inline": False},
-            {"name": "Missed war attacks (all tracked wars)", "value": clip("\n".join(miss_lines) or "Nobody yet"), "inline": False},
-        ],
-        "footer": footer("leaders only"), "timestamp": NOW.isoformat()}]
+    active = len(tags) - len(rows)
+    embeds, fl = styled("Leader Report", "", [
+        f("Members", f"{len(tags)} / 50"),
+        f("Active", active),
+        f("Inactive 3+ days", len(rows)),
+        f("Inactive", clip("\n".join(inactive) or "Nobody"), False),
+        f("Missed war hits", clip("\n".join(miss_lines[:8]) or "Nobody yet"), False),
+    ], banner=title_banner(clan, "LEADER REPORT"), meter=split_meter(active, len(tags)), foot="leaders only")
     if state.get("report_msg"):
         delete(LEADER_HOOK, state["report_msg"])
-    state["report_msg"] = send(LEADER_HOOK, embeds)
+    state["report_msg"] = send(LEADER_HOOK, embeds, png=fl)
     state["report_day"] = today
     print("Posted leader report.")
 
@@ -736,7 +793,7 @@ def main():
     state["repost"] = AVATAR_VERSION
     clan = coc(f"/clans/{q(CLAN_TAG)}")
     for job in (lambda: job_war(state, clan), lambda: job_members(state, clan),
-                lambda: job_donations(state, clan), lambda: job_raid(state),
+                lambda: job_donations(state, clan), lambda: job_raid(state, clan),
                 lambda: job_activity(state, clan), lambda: job_news(state, clan),
                 lambda: job_avatar(state)):
         try:                                   # one broken feature never stops the others
