@@ -31,22 +31,22 @@
     531,
     3224,
     200,
-    471,
+    530,
     580
    ],
-   "since": "2026-12-20T13:37:54.029997+00:00"
+   "since": "2026-12-21T04:29:49.380988+00:00"
   },
   "#88P8YC0L9": {
    "name": "Buen",
    "role": "member",
    "sig": [
-    507,
+    533,
     2714,
     161,
     178,
     0
    ],
-   "since": "2026-12-20T01:56:47.539435+00:00"
+   "since": "2026-12-21T04:29:49.380988+00:00"
   },
   "#92QYCY2CV": {
    "name": "\u26a1\ufe0fSir Vamus\u26a1\ufe0f",
@@ -124,25 +124,25 @@
    "name": "GOEzethes11",
    "role": "member",
    "sig": [
-    102,
+    126,
     2700,
     172,
     150,
     141
    ],
-   "since": "2026-12-20T07:27:41.617048+00:00"
+   "since": "2026-12-21T04:29:49.380988+00:00"
   },
   "#G9R929YJC": {
    "name": "GR",
    "role": "admin",
    "sig": [
-    163,
+    180,
     2386,
-    174,
+    175,
     0,
     385
    ],
-   "since": "2026-12-19T23:14:03.265786+00:00"
+   "since": "2026-12-21T04:29:49.380988+00:00"
   },
   "#GVCGRRUUU": {
    "name": "__kal0_",
@@ -176,9 +176,9 @@
     2278,
     105,
     0,
-    0
+    32
    ],
-   "since": "2026-12-20T07:27:41.617048+00:00"
+   "since": "2026-12-21T04:29:49.380988+00:00"
   },
   "#L280RU8C9": {
    "name": "Leonida",
@@ -199,10 +199,10 @@
     117,
     3952,
     228,
-    0,
-    0
+    1,
+    89
    ],
-   "since": "2026-12-20T20:51:53.342236+00:00"
+   "since": "2026-12-21T04:29:49.380988+00:00"
   },
   "#L8UR092YR": {
    "name": "Gabby_050108",
@@ -211,10 +211,10 @@
     482,
     2435,
     171,
-    346,
+    441,
     0
    ],
-   "since": "2026-12-20T17:55:15.209511+00:00"
+   "since": "2026-12-21T04:29:49.380988+00:00"
   },
   "#LGQ0GGLRC": {
    "name": "dripppp",
@@ -320,9 +320,9 @@
     2660,
     205,
     96,
-    336
+    384
    ],
-   "since": "2026-12-20T13:37:54.029997+00:00"
+   "since": "2026-12-21T04:29:49.380988+00:00"
   },
   "#PLGRRUYR": {
    "name": "evil49",
@@ -388,13 +388,13 @@
    "name": "Ooh",
    "role": "member",
    "sig": [
-    482,
+    507,
     3282,
     182,
     0,
     0
    ],
-   "since": "2026-12-20T13:37:54.029997+00:00"
+   "since": "2026-12-21T04:29:49.380988+00:00"
   },
   "#QCUJ99Q90": {
    "name": "v4mz",
@@ -476,9 +476,9 @@
     2389,
     172,
     86,
-    314
+    315
    ],
-   "since": "2026-12-21T00:00:00.184098+00:00"
+   "since": "2026-12-21T04:29:49.380988+00:00"
   },
   "#QY9V9CU8G": {
    "name": "RYOMEN",
@@ -499,10 +499,10 @@
     0,
     2648,
     86,
-    30,
+    60,
     0
    ],
-   "since": "2026-12-19T17:20:46.135988+00:00"
+   "since": "2026-12-21T04:29:49.380988+00:00"
   },
   "#Y20C8G2G": {
    "name": "Johhny",
@@ -535,10 +535,10 @@
     502,
     3254,
     200,
-    0,
-    146
+    48,
+    209
    ],
-   "since": "2026-12-19T20:23:59.156160+00:00"
+   "since": "2026-12-21T04:29:49.380988+00:00"
   },
   "#YCUL9P2JG": {
    "name": "izzy",
@@ -607,6 +607,8 @@
   "RULES_WEBHOOK": "white-1",
   "WAR_WEBHOOK": "white-1"
  },
+ "dono_last_total": 4222,
+ "dono_week": "2026-W52",
  "members": {
   "#228GRC0UL": "Vital",
   "#2QCCCJ9V": "RABBY",
@@ -741,6 +743,7 @@
    "wars": 1
   }
  },
+ "mvp_week": "2026-W52",
  "news": {
   "league": "Gold League III",
   "level": 13,
@@ -914,217 +917,5 @@
   "#YP0LLCRCR": [
    2
   ]
- },
- "week_stars": {
-  "#228GRC0UL": {
-   "hits": 0,
-   "name": "Vital",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#2QCCCJ9V": {
-   "hits": 0,
-   "name": "RABBY",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#800QJGC9Y": {
-   "hits": 2,
-   "name": "Aditya Lahane",
-   "pct": 191,
-   "stars": 5,
-   "triples": 1
-  },
-  "#88P8YC0L9": {
-   "hits": 2,
-   "name": "Buen",
-   "pct": 198,
-   "stars": 5,
-   "triples": 1
-  },
-  "#9J99R9G09": {
-   "hits": 0,
-   "name": "sealteam3white",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#9LY88Q2YP": {
-   "hits": 0,
-   "name": "NIDHI SONI",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#9U2JYPR08": {
-   "hits": 2,
-   "name": "joto",
-   "pct": 154,
-   "stars": 3,
-   "triples": 0
-  },
-  "#G8CG8P0QY": {
-   "hits": 0,
-   "name": "j c",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#G8P2P8L2G": {
-   "hits": 1,
-   "name": "GOEzethes11",
-   "pct": 75,
-   "stars": 2,
-   "triples": 0
-  },
-  "#G9GPQC0UL": {
-   "hits": 2,
-   "name": "samsur",
-   "pct": 200,
-   "stars": 6,
-   "triples": 2
-  },
-  "#GVCGRRUUU": {
-   "hits": 0,
-   "name": "__kal0_",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#LPUJ2VUUC": {
-   "hits": 0,
-   "name": "[CORE-ALEXA]",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#LRCQYQUQC": {
-   "hits": 0,
-   "name": "ziad_kurd",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#PL2R2VRVJ": {
-   "hits": 2,
-   "name": "DeStInYsurvivor",
-   "pct": 176,
-   "stars": 5,
-   "triples": 1
-  },
-  "#PLGRRUYR": {
-   "hits": 2,
-   "name": "evil49",
-   "pct": 148,
-   "stars": 3,
-   "triples": 0
-  },
-  "#Q90CQPQJ2": {
-   "hits": 2,
-   "name": "EJ",
-   "pct": 141,
-   "stars": 2,
-   "triples": 0
-  },
-  "#QC9UGLJ2P": {
-   "hits": 2,
-   "name": "fc",
-   "pct": 200,
-   "stars": 6,
-   "triples": 2
-  },
-  "#QCUJ99Q90": {
-   "hits": 0,
-   "name": "v4mz",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#QJ9Q092QV": {
-   "hits": 2,
-   "name": "D R \u4e48 K E N\u00b0\u4e97",
-   "pct": 199,
-   "stars": 5,
-   "triples": 1
-  },
-  "#QLLG9RR2G": {
-   "hits": 1,
-   "name": "natural rig",
-   "pct": 100,
-   "stars": 3,
-   "triples": 1
-  },
-  "#QPVQR9RLC": {
-   "hits": 2,
-   "name": "emon chakma",
-   "pct": 192,
-   "stars": 5,
-   "triples": 1
-  },
-  "#QU98QC0G9": {
-   "hits": 0,
-   "name": "MrMetalMan100",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#QY9V9CU8G": {
-   "hits": 0,
-   "name": "RYOMEN",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#QYLPQ889Y": {
-   "hits": 2,
-   "name": "xoloty",
-   "pct": 165,
-   "stars": 5,
-   "triples": 1
-  },
-  "#R9LC2G209": {
-   "hits": 0,
-   "name": "wagwan",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#U9RVJPGL": {
-   "hits": 0,
-   "name": "TexasK",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#YC92GUGVG": {
-   "hits": 2,
-   "name": "Teuflischen",
-   "pct": 183,
-   "stars": 4,
-   "triples": 1
-  },
-  "#YCUL9P2JG": {
-   "hits": 2,
-   "name": "izzy",
-   "pct": 147,
-   "stars": 3,
-   "triples": 0
-  },
-  "#YJR9VLVQ8": {
-   "hits": 0,
-   "name": "shhhhtoney",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#YP0LLCRCR": {
-   "hits": 2,
-   "name": "KholeK",
-   "pct": 174,
-   "stars": 3,
-   "triples": 0
-  }
  }
 }
