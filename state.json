@@ -40,13 +40,25 @@
    "name": "Buen",
    "role": "member",
    "sig": [
-    125,
+    140,
     2714,
     161,
     208,
     0
    ],
-   "since": "2026-12-23T15:31:48.475710+00:00"
+   "since": "2026-12-23T20:52:53.158316+00:00"
+  },
+  "#8GV8UPGLG": {
+   "name": "yuda",
+   "role": "member",
+   "sig": [
+    308,
+    3735,
+    231,
+    0,
+    0
+   ],
+   "since": "2026-12-23T20:52:53.158316+00:00"
   },
   "#92QYCY2CV": {
    "name": "\u26a1\ufe0fSir Vamus\u26a1\ufe0f",
@@ -240,29 +252,17 @@
    ],
    "since": "2026-12-23T15:31:48.475710+00:00"
   },
-  "#LQ8CG2CVG": {
-   "name": "p\u00e3ll\u00e3b G\u00f8g\u00f8\u00ed",
-   "role": "member",
-   "sig": [
-    0,
-    2378,
-    125,
-    0,
-    0
-   ],
-   "since": "2026-12-21T12:12:51.686994+00:00"
-  },
   "#LRCQYQUQC": {
    "name": "ziad_kurd",
    "role": "member",
    "sig": [
-    42,
+    66,
     3429,
     205,
     0,
-    0
+    88
    ],
-   "since": "2026-12-23T15:31:48.475710+00:00"
+   "since": "2026-12-23T20:52:53.158316+00:00"
   },
   "#LYGQ8GCQU": {
    "name": "PsYcH0_ViK\u00d7\u035c\u00d7",
@@ -316,13 +316,13 @@
    "name": "DeStInYsurvivor",
    "role": "member",
    "sig": [
-    156,
+    165,
     2660,
     205,
     96,
     576
    ],
-   "since": "2026-12-23T15:31:48.475710+00:00"
+   "since": "2026-12-23T20:52:53.158316+00:00"
   },
   "#PLGRRUYR": {
    "name": "evil49",
@@ -331,10 +331,10 @@
     76,
     4332,
     246,
-    171,
+    256,
     0
    ],
-   "since": "2026-12-23T07:59:25.697293+00:00"
+   "since": "2026-12-23T20:52:53.158316+00:00"
   },
   "#PV2LQC9RG": {
    "name": "Cyst",
@@ -367,10 +367,10 @@
     68,
     2902,
     167,
-    1155,
+    1188,
     555
    ],
-   "since": "2026-12-23T07:59:25.697293+00:00"
+   "since": "2026-12-23T20:52:53.158316+00:00"
   },
   "#QC9UGLJ2P": {
    "name": "fc",
@@ -395,18 +395,6 @@
     0
    ],
    "since": "2026-12-22T17:10:05.357317+00:00"
-  },
-  "#QCUJ99Q90": {
-   "name": "v4mz",
-   "role": "member",
-   "sig": [
-    0,
-    3185,
-    167,
-    0,
-    0
-   ],
-   "since": "2026-12-21T12:12:51.686994+00:00"
   },
   "#QJ982JU80": {
    "name": "HotMac93",
@@ -476,9 +464,9 @@
     2420,
     172,
     86,
-    365
+    395
    ],
-   "since": "2026-12-23T15:31:48.475710+00:00"
+   "since": "2026-12-23T20:52:53.158316+00:00"
   },
   "#QY9V9CU8G": {
    "name": "RYOMEN",
@@ -508,25 +496,25 @@
    "name": "Johhny",
    "role": "member",
    "sig": [
-    82,
+    102,
     3900,
     224,
     0,
     0
    ],
-   "since": "2026-12-23T07:59:25.697293+00:00"
+   "since": "2026-12-23T20:52:53.158316+00:00"
   },
   "#Y9PRVL0VC": {
    "name": "shuvo kazi",
    "role": "member",
    "sig": [
-    100,
+    128,
     2541,
     185,
     0,
     0
    ],
-   "since": "2026-12-23T15:31:48.475710+00:00"
+   "since": "2026-12-23T20:52:53.158316+00:00"
   },
   "#YC92GUGVG": {
    "name": "Teuflischen",
@@ -614,6 +602,7 @@
   "#2QCCCJ9V": "RABBY",
   "#800QJGC9Y": "Aditya Lahane",
   "#88P8YC0L9": "Buen",
+  "#8GV8UPGLG": "yuda",
   "#92QYCY2CV": "\u26a1\ufe0fSir Vamus\u26a1\ufe0f",
   "#9J99R9G09": "sealteam3white",
   "#9LY88Q2YP": "NIDHI SONI",
@@ -630,7 +619,6 @@
   "#L8UR092YR": "Gabby_050108",
   "#LGQ0GGLRC": "dripppp",
   "#LPUJ2VUUC": "[CORE-ALEXA]",
-  "#LQ8CG2CVG": "p\u00e3ll\u00e3b G\u00f8g\u00f8\u00ed",
   "#LRCQYQUQC": "ziad_kurd",
   "#LYGQ8GCQU": "PsYcH0_ViK\u00d7\u035c\u00d7",
   "#LYLUJLL9R": "rishu.gen",
@@ -643,7 +631,6 @@
   "#Q90CQPQJ2": "EJ",
   "#QC9UGLJ2P": "fc",
   "#QCLRUCRCP": "Ooh",
-  "#QCUJ99Q90": "v4mz",
   "#QJ982JU80": "HotMac93",
   "#QJ9Q092QV": "D R \u4e48 K E N\u00b0\u4e97",
   "#QLLG9RR2G": "natural rig",
@@ -773,6 +760,7 @@
    "#2QCCCJ9V": 17,
    "#800QJGC9Y": 15,
    "#88P8YC0L9": 14,
+   "#8GV8UPGLG": 18,
    "#92QYCY2CV": 18,
    "#9J99R9G09": 17,
    "#9LY88Q2YP": 16,
@@ -789,7 +777,6 @@
    "#L8UR092YR": 15,
    "#LGQ0GGLRC": 14,
    "#LPUJ2VUUC": 17,
-   "#LQ8CG2CVG": 16,
    "#LRCQYQUQC": 17,
    "#LYGQ8GCQU": 16,
    "#LYLUJLL9R": 16,
@@ -802,7 +789,6 @@
    "#Q90CQPQJ2": 16,
    "#QC9UGLJ2P": 17,
    "#QCLRUCRCP": 18,
-   "#QCUJ99Q90": 16,
    "#QJ982JU80": 17,
    "#QJ9Q092QV": 18,
    "#QLLG9RR2G": 16,
@@ -840,11 +826,11 @@
  },
  "war": {
   "counted": "20261220T180556.000Z",
-  "key": "20261220T180556.000Z",
-  "msg_id": "1584981370986561688",
+  "key": "20261223T204427.000Z",
+  "msg_id": "1585399827372707903",
   "reminder_ids": [],
   "reminders": [],
-  "stage": "warEnded"
+  "stage": "preparation"
  },
  "war_attacks": {
   "#228GRC0UL": [
