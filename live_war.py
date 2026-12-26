@@ -571,6 +571,7 @@ def job_war(state, clan=None):
                 hist[m["tag"]] = (hist.get(m["tag"], []) + [used])[-2:]
             if used == 0:
                 skipped.append(m["name"])
+        state["last_skipped"] = [m["tag"] for m in war["clan"].get("members", []) if not m.get("attacks")]
         ws["counted"] = key
         if skipped and LEADER_HOOK:
             emb, fl = styled("Didn't attack last war", "Keep these members out of the next war.", [
@@ -919,10 +920,27 @@ def job_activity(state, clan):
     ready = [m["name"] for m in sorted(clan.get("memberList", []), key=lambda m: -m.get("donations", 0))
              if m.get("role", "member") == "member" and m.get("donations", 0) >= 500
              and m["tag"] not in missed_tags]
+    # war turnout: who is opted in, who isn't, and a war size that fits
+    kick_names = {n for _, n in rows}
+    skipped = set(state.get("last_skipped", []))
+    opted, not_opted = [], []
+    for m in clan.get("memberList", []):
+        p = coc(f"/players/{q(m['tag'])}") or {}
+        if p.get("warPreference") == "in":
+            opted.append(m)
+        elif m["name"] not in kick_names:
+            not_opted.append(m["name"])
+    ready_for_war = [m for m in opted if m["tag"] not in skipped and m["name"] not in kick_names]
+    sizes = [s_ for s_ in (5, 10, 15, 20, 25, 30, 40, 50) if s_ <= len(ready_for_war)]
+    war_size = f"{sizes[-1]} v {sizes[-1]}" if sizes else "Not enough"
     embeds, fl = styled("Leader Report", "", [
         f("Members", f"{len(tags)} / 50"),
         f("Active", active),
         f("Kick list", len(rows)),
+        f("Opted into war", f"{len(opted)} / {len(tags)}"),
+        f("War-ready", len(ready_for_war)),
+        f("Suggested war size", war_size),
+        f("Active but not opted in (nudge them)", clip(", ".join(sorted(not_opted, key=str.lower)) or "Nobody"), False),
         f("Kick list (7+ days inactive or 1 or fewer attacks in last 2 wars)", clip("\n".join(inactive) or "Nobody"), False),
         f("Missed war hits", clip("\n".join(miss_lines[:8]) or "Nobody yet"), False),
         f("Ready for Elder (500+ donations, no missed hits)", clip(", ".join(ready) or "Nobody yet"), False),
