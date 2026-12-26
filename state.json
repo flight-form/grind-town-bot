@@ -52,13 +52,13 @@
    "name": "yuda",
    "role": "member",
    "sig": [
-    418,
+    427,
     3735,
     232,
     58,
     0
    ],
-   "since": "2026-12-24T20:19:11.800986+00:00"
+   "since": "2026-12-26T03:19:53.163002+00:00"
   },
   "#9J99R9G09": {
    "name": "sealteam3white",
@@ -149,12 +149,24 @@
    "role": "admin",
    "sig": [
     230,
-    2484,
+    2382,
     175,
     0,
     435
    ],
-   "since": "2026-12-25T23:37:02.250261+00:00"
+   "since": "2026-12-26T03:19:53.163002+00:00"
+  },
+  "#GUCQJJC98": {
+   "name": "DearRandomBgst",
+   "role": "member",
+   "sig": [
+    291,
+    831,
+    136,
+    0,
+    0
+   ],
+   "since": "2026-12-26T03:19:53.163002+00:00"
   },
   "#GVCGRRUUU": {
    "name": "__kal0_",
@@ -244,13 +256,13 @@
    "name": "[CORE-ALEXA]",
    "role": "member",
    "sig": [
-    86,
+    109,
     3612,
     192,
     0,
     0
    ],
-   "since": "2026-12-24T14:47:14.080143+00:00"
+   "since": "2026-12-26T03:19:53.163002+00:00"
   },
   "#LRCQYQUQC": {
    "name": "ziad_kurd",
@@ -377,12 +389,12 @@
    "role": "coLeader",
    "sig": [
     485,
-    3329,
+    3426,
     181,
     165,
     0
    ],
-   "since": "2026-12-25T19:51:34.942775+00:00"
+   "since": "2026-12-26T03:19:53.163002+00:00"
   },
   "#QCLRUCRCP": {
    "name": "Ooh",
@@ -479,6 +491,18 @@
     519
    ],
    "since": "2026-12-25T23:37:02.250261+00:00"
+  },
+  "#R0282CYPG": {
+   "name": "VIKRAM D",
+   "role": "member",
+   "sig": [
+    273,
+    2647,
+    136,
+    0,
+    0
+   ],
+   "since": "2026-12-26T03:19:53.163002+00:00"
   },
   "#R22RUVQ8G": {
    "name": "ShipanDas",
@@ -599,6 +623,7 @@
   "#G8P2P8L2G": "GOEzethes11",
   "#G9JCJVUY": "thunderman",
   "#G9R929YJC": "GR",
+  "#GUCQJJC98": "DearRandomBgst",
   "#GVCGRRUUU": "__kal0_",
   "#GVRL00QVC": "Boss8055",
   "#GVY2P9029": "\u1785\u17b6\u1780\u17cb\u1798\u17bd\u1799\u179f\u17ca\u17b8\u1793",
@@ -626,6 +651,7 @@
   "#QQ0J0GRQP": "nobita",
   "#QUJ9JLLCQ": "Ana Maria",
   "#QVPL0CQ2U": "\u1d05\u026a\u1d22\u1d1c\ua731\u1d00\u1d48\u02e3",
+  "#R0282CYPG": "VIKRAM D",
   "#R22RUVQ8G": "ShipanDas",
   "#Y20C8G2G": "Johhny",
   "#Y9PRVL0VC": "shuvo kazi",
@@ -761,6 +787,7 @@
    "#G8P2P8L2G": 16,
    "#G9JCJVUY": 16,
    "#G9R929YJC": 17,
+   "#GUCQJJC98": 15,
    "#GVCGRRUUU": 17,
    "#GVRL00QVC": 16,
    "#GVY2P9029": 16,
@@ -788,6 +815,7 @@
    "#QQ0J0GRQP": 16,
    "#QUJ9JLLCQ": 18,
    "#QVPL0CQ2U": 16,
+   "#R0282CYPG": 15,
    "#R22RUVQ8G": 18,
    "#Y20C8G2G": 17,
    "#Y9PRVL0VC": 17,
