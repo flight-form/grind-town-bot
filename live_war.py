@@ -584,12 +584,48 @@ def job_war(state, clan=None):
         ws["reminder_ids"] = []
 
 
+MIN_LEAGUE = 25
+
+
+def league_rank(p):
+    """League rank number (e.g. 25) from a player/member dict, or 0 if unranked."""
+    import re
+    lg = p.get("leagueTier") or p.get("league") or {}
+    m = re.search(r"(\d+)\s*$", lg.get("name", ""))
+    if m:
+        return int(m.group(1))
+    lid = lg.get("id")
+    return lid - 105000000 if isinstance(lid, int) and lid >= 105000000 else 0
+
+
+def check_new_members(clan, joined_tags):
+    """Tell leaders right away when someone joins below the league requirement."""
+    if not LEADER_HOOK or not joined_tags:
+        return
+    by_tag = {m["tag"]: m for m in clan.get("memberList", [])}
+    low = []
+    for t in joined_tags:
+        p = coc(f"/players/{q(t)}") or by_tag.get(t, {})
+        rank = league_rank(p) or league_rank(by_tag.get(t, {}))
+        if rank < MIN_LEAGUE:
+            war = "war opt-in" if p.get("warPreference") == "in" else "war opt-out"
+            low.append(f"**{p.get('name', by_tag.get(t, {}).get('name', t))}** \u2014 "
+                       f"{'league ' + str(rank) if rank else 'unranked'}, TH{p.get('townHallLevel', '?')}, {war}")
+    if low:
+        emb, fl = styled("New members below league 25", "Probably joined off an old invite.",
+                         [f(plural(len(low), "member"), clip("\n".join(low)), False)], divider=False)
+        send(LEADER_HOOK, emb, png=fl)
+        print("Posted low-league joiners.")
+
+
 def job_members(state, clan):
     if not clan:
         return clan
     now_members = {m["tag"]: m["name"] for m in clan.get("memberList", [])}
     old = state.get("members")
     state["members"] = now_members
+    if old is not None:
+        check_new_members(clan, [t for t in now_members if t not in old])
     if old is None or not LOG_HOOK:
         return clan
     joined = [now_members[t] for t in now_members if t not in old]
