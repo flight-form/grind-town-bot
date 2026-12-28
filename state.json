@@ -372,18 +372,6 @@
    ],
    "since": "2026-12-25T14:15:36.726239+00:00"
   },
-  "#Q8VRRYQJ0": {
-   "name": "sthiphanie",
-   "role": "member",
-   "sig": [
-    0,
-    3286,
-    197,
-    0,
-    0
-   ],
-   "since": "2026-12-19T02:33:21.987538+00:00"
-  },
   "#Q90CQPQJ2": {
    "name": "EJ",
    "role": "leader",
@@ -448,13 +436,13 @@
    "name": "emon chakma",
    "role": "member",
    "sig": [
-    327,
+    342,
     3068,
     165,
     30,
     905
    ],
-   "since": "2026-12-27T16:35:36.504409+00:00"
+   "since": "2026-12-28T00:31:43.378977+00:00"
   },
   "#QQ0J0GRQP": {
    "name": "nobita",
@@ -641,7 +629,6 @@
   "#PL2R2VRVJ": "DeStInYsurvivor",
   "#PLGRRUYR": "evil49",
   "#Q2CGYG9QL": "---Don---",
-  "#Q8VRRYQJ0": "sthiphanie",
   "#Q90CQPQJ2": "EJ",
   "#QC9UGLJ2P": "fc",
   "#QCLRUCRCP": "Ooh",
@@ -805,7 +792,6 @@
    "#PL2R2VRVJ": 16,
    "#PLGRRUYR": 18,
    "#Q2CGYG9QL": 18,
-   "#Q8VRRYQJ0": 15,
    "#Q90CQPQJ2": 16,
    "#QC9UGLJ2P": 17,
    "#QCLRUCRCP": 18,
