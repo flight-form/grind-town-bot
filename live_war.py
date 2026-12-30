@@ -867,89 +867,68 @@ def job_news(state, clan):
 
 
 # ================================================================ leader report
+# achievements that only go up when the player actually does something
+ACTIVE_ACHIEVEMENTS = {
+    "Gold Grab", "Elixir Escapade", "Heroic Heist", "Friend in Need", "Conqueror", "War Hero",
+    "Games Champion", "Aggressive Capitalism", "Most Valuable Clanmate", "Nice and Tidy",
+    "Sharing is caring", "Siege Sharer", "Well Seasoned", "Un-Build It", "War League Legend",
+    "Friend in Need", "Superb Work", "Counterspell", "Monolith Masher", "Ungrateful Child",
+}
+
+
+def activity_sig(tag, member):
+    p = coc(f"/players/{q(tag)}") or {}
+    ach = sum(a.get("value", 0) for a in p.get("achievements", []) if a.get("name") in ACTIVE_ACHIEVEMENTS)
+    return [ach, p.get("attackWins", 0), p.get("expLevel", member.get("expLevel", 0)),
+            member.get("builderBaseTrophies", 0), member.get("donations", 0)]
+
+
 def job_activity(state, clan):
-    """Spot inactive members: trophies, builder trophies, XP level or donations
-    changing (or a war attack) counts as activity."""
+    """Track who is actually playing (loot, attacks, donations, clan games, capital,
+    war hits all count) and post a short daily kick list to leaders."""
     if not clan:
         return
     act = state.setdefault("activity", {})
-    tags = set()
-    if state.get("activity_v") != 2:            # undo the bad season backfill once
-        for rec in act.values():
-            rec["since"] = NOW.isoformat()
-        state["activity_v"] = 2
-    for m in clan.get("memberList", []):
-        tags.add(m["tag"])
-        sig = [m.get("trophies", 0), m.get("builderBaseTrophies", 0), m.get("expLevel", 0),
-               m.get("donations", 0), m.get("donationsReceived", 0)]
-        rec = act.setdefault(m["tag"], {})
+    members = {m["tag"]: m for m in clan.get("memberList", [])}
+    for t, m in members.items():
+        sig = activity_sig(t, m)
+        rec = act.setdefault(t, {})
         old = rec.get("sig")
-        changed = old is not None and (sig[:3] != old[:3] or sig[3] > old[3] or sig[4] > old[4])
+        if rec.get("v") != 3:                 # new signal: start from here, keep the timer
+            old = None
+            rec["v"] = 3
+        changed = old is not None and (sig[:4] != old[:4] or sig[4] > old[4])
         if changed or "since" not in rec:
             rec["since"] = NOW.isoformat()
         rec["sig"], rec["name"], rec["role"] = sig, m["name"], m.get("role", "member")
-    for t in list(act):
-        if t not in tags:
-            del act[t]
+    for store in (act, state.get("war_attacks", {}), state.get("missed", {})):
+        for t in list(store):
+            if t not in members:              # left or was kicked
+                del store[t]
 
-    # once a day, around 6pm Eastern (23:00 UTC)
-    today = NOW.strftime("%Y-%m-%d")
-    forced = os.environ.get("FORCE_REPORT") == "true"
-    if not LEADER_HOOK or (not forced and (NOW.hour < 23 or state.get("report_day") == today)):
+    # about once a day (GitHub runs the bot irregularly, so no fixed hour)
+    last = state.get("report_at")
+    due = not last or (NOW - datetime.datetime.fromisoformat(last)).total_seconds() > 20 * 3600
+    if not LEADER_HOOK or not (due or os.environ.get("FORCE_REPORT") == "true"):
         return
-    rows = []
+    kick = {}
     for t, rec in act.items():
         days = (NOW - datetime.datetime.fromisoformat(rec["since"])).total_seconds() / 86400
-        if days >= 7 and rec.get("role", "member") in ("member", "admin"):   # co-leaders and leader exempt
-            rows.append((days, rec["name"]))
-    rows.sort(reverse=True)
-    inactive = [f"**{n}** \u2014 inactive {int(d)} days" for d, n in rows]
-    flagged = {n for _, n in rows}
-    roles = {m["tag"]: m.get("role", "member") for m in clan.get("memberList", [])}
-    names = {m["tag"]: m["name"] for m in clan.get("memberList", [])}
+        if days >= 7 and members[t].get("role", "member") in ("member", "admin"):
+            kick[t] = f"inactive {int(days)} days"
     for t, h in state.get("war_attacks", {}).items():
-        if len(h) == 2 and sum(h) <= 1 and roles.get(t) in ("member", "admin") and names.get(t) not in flagged:
-            inactive.append(f"**{names[t]}** \u2014 {plural(sum(h), 'attack')} in last 2 wars")
-            rows.append((0, names[t]))
-    missed = sorted(((r["wars"], r["hits"], r["name"]) for t, r in state.get("missed", {}).items()
-                     if t in tags), reverse=True)
-    miss_lines = [f"**{n}** \u2014 {w} war{'s' if w != 1 else ''}, {h} hits"
-                  for w, h, n in missed[:15]]
-    active = len(tags) - len(rows)
-    missed_tags = set(state.get("missed", {}))
-    ready = [m["name"] for m in sorted(clan.get("memberList", []), key=lambda m: -m.get("donations", 0))
-             if m.get("role", "member") == "member" and m.get("donations", 0) >= 500
-             and m["tag"] not in missed_tags]
-    # war turnout: who is opted in, who isn't, and a war size that fits
-    kick_names = {n for _, n in rows}
-    skipped = set(state.get("last_skipped", []))
-    opted, not_opted = [], []
-    for m in clan.get("memberList", []):
-        p = coc(f"/players/{q(m['tag'])}") or {}
-        if p.get("warPreference") == "in":
-            opted.append(m)
-        elif m["name"] not in kick_names:
-            not_opted.append(m["name"])
-    ready_for_war = [m for m in opted if m["tag"] not in skipped and m["name"] not in kick_names]
-    sizes = [s_ for s_ in (5, 10, 15, 20, 25, 30, 40, 50) if s_ <= len(ready_for_war)]
-    war_size = f"{sizes[-1]} v {sizes[-1]}" if sizes else "Not enough"
-    embeds, fl = styled("Leader Report", "", [
-        f("Members", f"{len(tags)} / 50"),
-        f("Active", active),
-        f("Kick list", len(rows)),
-        f("Opted into war", f"{len(opted)} / {len(tags)}"),
-        f("War-ready", len(ready_for_war)),
-        f("Suggested war size", war_size),
-        f("Active but not opted in (nudge them)", clip(", ".join(sorted(not_opted, key=str.lower)) or "Nobody"), False),
-        f("Kick list (7+ days inactive or 1 or fewer attacks in last 2 wars)", clip("\n".join(inactive) or "Nobody"), False),
-        f("Missed war hits", clip("\n".join(miss_lines[:8]) or "Nobody yet"), False),
-        f("Ready for Elder (500+ donations, no missed hits)", clip(", ".join(ready) or "Nobody yet"), False),
-    ], meter=split_meter(active, len(tags)), foot="leaders only")
+        if len(h) == 2 and sum(h) <= 1 and members[t].get("role", "member") in ("member", "admin"):
+            why = f"{plural(sum(h), 'attack')} in last 2 wars"
+            kick[t] = kick[t] + ", " + why if t in kick else why
+    lines = [f"**{members[t]['name']}** \u2014 {why}" for t, why in
+             sorted(kick.items(), key=lambda x: members[x[0]]["name"].lower())]
+    embeds, fl = styled("Kick List", clip("\n".join(lines), 3500) if lines else "Nobody to kick today.",
+                        [], divider=False)
     if state.get("report_msg"):
         delete(LEADER_HOOK, state["report_msg"])
     state["report_msg"] = send(LEADER_HOOK, embeds, png=fl)
-    state["report_day"] = today
-    print("Posted leader report.")
+    state["report_at"] = NOW.isoformat()
+    print("Posted kick list.")
 
 
 # ================================================================ avatar
