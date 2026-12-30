@@ -1,6 +1,7 @@
 {
  "activity": {
   "#228GRC0UL": {
+   "heroes": 98,
    "name": "Vital",
    "pref": "in",
    "role": "member",
@@ -19,6 +20,7 @@
    "v": 4
   },
   "#800QJGC9Y": {
+   "heroes": 97,
    "name": "Aditya Lahane",
    "pref": "in",
    "role": "coLeader",
@@ -37,6 +39,7 @@
    "v": 4
   },
   "#88P8YC0L9": {
+   "heroes": 89,
    "name": "Buen",
    "pref": "in",
    "role": "member",
@@ -55,6 +58,7 @@
    "v": 4
   },
   "#8GV8UPGLG": {
+   "heroes": 68,
    "name": "yuda",
    "pref": "in",
    "role": "member",
@@ -73,6 +77,7 @@
    "v": 4
   },
   "#9J99R9G09": {
+   "heroes": 59,
    "name": "sealteam3white",
    "pref": "in",
    "role": "member",
@@ -91,6 +96,7 @@
    "v": 4
   },
   "#9LY88Q2YP": {
+   "heroes": 86,
    "name": "NIDHI SONI",
    "pref": "in",
    "role": "member",
@@ -109,6 +115,7 @@
    "v": 4
   },
   "#9U2JYPR08": {
+   "heroes": 97,
    "name": "joto",
    "pref": "in",
    "role": "member",
@@ -127,6 +134,7 @@
    "v": 4
   },
   "#9VJPPCPCC": {
+   "heroes": 80,
    "name": "ANKOOL",
    "pref": "in",
    "role": "member",
@@ -144,25 +152,8 @@
    "since": "2026-12-29T08:32:10.853165+00:00",
    "v": 4
   },
-  "#G22VU00L9": {
-   "name": "nadyanz16",
-   "pref": "in",
-   "role": "member",
-   "sig": [
-    4033754354,
-    0,
-    201,
-    2722,
-    0,
-    0,
-    2868064,
-    16,
-    9
-   ],
-   "since": "2026-12-19T02:33:21.987538+00:00",
-   "v": 4
-  },
   "#G8P2P8L2G": {
+   "heroes": 51,
    "name": "GOEzethes11",
    "pref": "in",
    "role": "member",
@@ -181,6 +172,7 @@
    "v": 4
   },
   "#G9R929YJC": {
+   "heroes": 77,
    "name": "GR",
    "pref": "in",
    "role": "admin",
@@ -199,6 +191,7 @@
    "v": 4
   },
   "#GG2CRG8RL": {
+   "heroes": 67,
    "name": "Anya",
    "pref": "in",
    "role": "member",
@@ -217,6 +210,7 @@
    "v": 4
   },
   "#GJ28V8Y2J": {
+   "heroes": 96,
    "name": "alvin",
    "pref": "out",
    "role": "member",
@@ -235,6 +229,7 @@
    "v": 4
   },
   "#GLJ2PQ892": {
+   "heroes": 100,
    "name": "}Lukai{",
    "pref": "in",
    "role": "member",
@@ -253,6 +248,7 @@
    "v": 4
   },
   "#GUCQJJC98": {
+   "heroes": 94,
    "name": "DearRandomBgst",
    "pref": "in",
    "role": "member",
@@ -271,6 +267,7 @@
    "v": 4
   },
   "#GVCGRRUUU": {
+   "heroes": 65,
    "name": "__kal0_",
    "pref": "in",
    "role": "member",
@@ -289,6 +286,7 @@
    "v": 4
   },
   "#GVRL00QVC": {
+   "heroes": 45,
    "name": "Boss8055",
    "pref": "in",
    "role": "member",
@@ -306,25 +304,8 @@
    "since": "2026-12-29T16:44:38.210029+00:00",
    "v": 4
   },
-  "#GVY2P9029": {
-   "name": "\u1785\u17b6\u1780\u17cb\u1798\u17bd\u1799\u179f\u17ca\u17b8\u1793",
-   "pref": "in",
-   "role": "member",
-   "sig": [
-    1415489421,
-    0,
-    107,
-    2278,
-    0,
-    40,
-    4180,
-    16,
-    10
-   ],
-   "since": "2026-12-29T08:32:10.853165+00:00",
-   "v": 4
-  },
   "#GYG0GCP9Y": {
+   "heroes": 84,
    "name": "LHON 22",
    "pref": "in",
    "role": "member",
@@ -343,6 +324,7 @@
    "v": 4
   },
   "#L280RU8C9": {
+   "heroes": 32,
    "name": "Leonida",
    "pref": "in",
    "role": "member",
@@ -361,11 +343,12 @@
    "v": 4
   },
   "#L288P2GL": {
+   "heroes": 51,
    "name": "Mr.oRyt!!!",
    "pref": "out",
    "role": "member",
    "sig": [
-    4029861077,
+    4029905053,
     0,
     228,
     3952,
@@ -375,10 +358,11 @@
     19,
     10
    ],
-   "since": "2026-12-29T22:27:07.272031+00:00",
+   "since": "2026-12-30T01:38:54.224698+00:00",
    "v": 4
   },
   "#L8UR092YR": {
+   "heroes": 99,
    "name": "Gabby_050108",
    "pref": "in",
    "role": "admin",
@@ -397,6 +381,7 @@
    "v": 4
   },
   "#LRCQYQUQC": {
+   "heroes": 65,
    "name": "ziad_kurd",
    "pref": "in",
    "role": "member",
@@ -415,6 +400,7 @@
    "v": 4
   },
   "#LU9YVL9UR": {
+   "heroes": 98,
    "name": "tochukwu",
    "pref": "out",
    "role": "member",
@@ -433,6 +419,7 @@
    "v": 4
   },
   "#LYGQ8GCQU": {
+   "heroes": 49,
    "name": "PsYcH0_ViK\u00d7\u035c\u00d7",
    "pref": "in",
    "role": "member",
@@ -451,6 +438,7 @@
    "v": 4
   },
   "#LYLUJLL9R": {
+   "heroes": 55,
    "name": "rishu.gen",
    "pref": "in",
    "role": "admin",
@@ -469,6 +457,7 @@
    "v": 4
   },
   "#LYYVRR08G": {
+   "heroes": 89,
    "name": "Ro",
    "pref": "in",
    "role": "member",
@@ -487,6 +476,7 @@
    "v": 4
   },
   "#P2L20GL8": {
+   "heroes": 54,
    "name": "john wilburn",
    "pref": "in",
    "role": "coLeader",
@@ -505,6 +495,7 @@
    "v": 4
   },
   "#PL2R2VRVJ": {
+   "heroes": 89,
    "name": "DeStInYsurvivor",
    "pref": "in",
    "role": "member",
@@ -523,6 +514,7 @@
    "v": 4
   },
   "#PLGRRUYR": {
+   "heroes": 98,
    "name": "evil49",
    "pref": "in",
    "role": "admin",
@@ -540,25 +532,8 @@
    "since": "2026-12-29T08:32:10.853165+00:00",
    "v": 4
   },
-  "#Q2CGYG9QL": {
-   "name": "---Don---",
-   "pref": "in",
-   "role": "member",
-   "sig": [
-    4018545077,
-    0,
-    154,
-    2850,
-    0,
-    0,
-    361050,
-    18,
-    10
-   ],
-   "since": "2026-12-25T14:15:36.726239+00:00",
-   "v": 4
-  },
   "#Q90CQPQJ2": {
+   "heroes": 94,
    "name": "EJ",
    "pref": "in",
    "role": "leader",
@@ -577,6 +552,7 @@
    "v": 4
   },
   "#QC9UGLJ2P": {
+   "heroes": 56,
    "name": "fc",
    "pref": "in",
    "role": "coLeader",
@@ -595,6 +571,7 @@
    "v": 4
   },
   "#QCLRUCRCP": {
+   "heroes": 68,
    "name": "Ooh",
    "pref": "in",
    "role": "member",
@@ -613,6 +590,7 @@
    "v": 4
   },
   "#QJ9Q092QV": {
+   "heroes": 71,
    "name": "D R \u4e48 K E N\u00b0\u4e97",
    "pref": "in",
    "role": "member",
@@ -631,6 +609,7 @@
    "v": 4
   },
   "#QLLG9RR2G": {
+   "heroes": 63,
    "name": "natural rig",
    "pref": "in",
    "role": "member",
@@ -649,6 +628,7 @@
    "v": 4
   },
   "#QPVQR9RLC": {
+   "heroes": 52,
    "name": "emon chakma",
    "pref": "in",
    "role": "member",
@@ -667,6 +647,7 @@
    "v": 4
   },
   "#QQ0J0GRQP": {
+   "heroes": 97,
    "name": "nobita",
    "pref": "in",
    "role": "member",
@@ -685,6 +666,7 @@
    "v": 4
   },
   "#QUJ9JLLCQ": {
+   "heroes": 39,
    "name": "Ana Maria",
    "pref": "out",
    "role": "member",
@@ -703,6 +685,7 @@
    "v": 4
   },
   "#QVPL0CQ2U": {
+   "heroes": 78,
    "name": "\u1d05\u026a\u1d22\u1d1c\ua731\u1d00\u1d48\u02e3",
    "pref": "in",
    "role": "member",
@@ -721,6 +704,7 @@
    "v": 4
   },
   "#R0282CYPG": {
+   "heroes": 57,
    "name": "VIKRAM D",
    "pref": "in",
    "role": "member",
@@ -738,43 +722,8 @@
    "since": "2026-12-28T07:19:19.966642+00:00",
    "v": 4
   },
-  "#R22RUVQ8G": {
-   "name": "ShipanDas",
-   "pref": "in",
-   "role": "member",
-   "sig": [
-    1733138300,
-    0,
-    117,
-    2149,
-    0,
-    0,
-    243839,
-    18,
-    10
-   ],
-   "since": "2026-12-29T16:44:38.210029+00:00",
-   "v": 4
-  },
-  "#Y20C8G2G": {
-   "name": "Johhny",
-   "pref": "in",
-   "role": "member",
-   "sig": [
-    4020642510,
-    0,
-    224,
-    3900,
-    0,
-    0,
-    1408496,
-    17,
-    10
-   ],
-   "since": "2026-12-28T07:19:19.966642+00:00",
-   "v": 4
-  },
   "#Y9PRVL0VC": {
+   "heroes": 85,
    "name": "shuvo kazi",
    "pref": "in",
    "role": "member",
@@ -793,6 +742,7 @@
    "v": 4
   },
   "#YC92GUGVG": {
+   "heroes": 88,
    "name": "Teuflischen",
    "pref": "in",
    "role": "member",
@@ -811,6 +761,7 @@
    "v": 4
   },
   "#YCUL9P2JG": {
+   "heroes": 88,
    "name": "izzy",
    "pref": "in",
    "role": "admin",
@@ -829,6 +780,7 @@
    "v": 4
   },
   "#YGPLGRQGG": {
+   "heroes": 54,
    "name": "ARIF ALBI",
    "pref": "in",
    "role": "member",
@@ -847,6 +799,7 @@
    "v": 4
   },
   "#YQPJJL8CL": {
+   "heroes": 69,
    "name": "Rohit Rai",
    "pref": "out",
    "role": "member",
@@ -865,6 +818,7 @@
    "v": 4
   },
   "#YV2ULJUYC": {
+   "heroes": 99,
    "name": "De_Tokz",
    "pref": "in",
    "role": "member",
@@ -905,7 +859,6 @@
   "#9LY88Q2YP": "NIDHI SONI",
   "#9U2JYPR08": "joto",
   "#9VJPPCPCC": "ANKOOL",
-  "#G22VU00L9": "nadyanz16",
   "#G8P2P8L2G": "GOEzethes11",
   "#G9R929YJC": "GR",
   "#GG2CRG8RL": "Anya",
@@ -914,7 +867,6 @@
   "#GUCQJJC98": "DearRandomBgst",
   "#GVCGRRUUU": "__kal0_",
   "#GVRL00QVC": "Boss8055",
-  "#GVY2P9029": "\u1785\u17b6\u1780\u17cb\u1798\u17bd\u1799\u179f\u17ca\u17b8\u1793",
   "#GYG0GCP9Y": "LHON 22",
   "#L280RU8C9": "Leonida",
   "#L288P2GL": "Mr.oRyt!!!",
@@ -927,7 +879,6 @@
   "#P2L20GL8": "john wilburn",
   "#PL2R2VRVJ": "DeStInYsurvivor",
   "#PLGRRUYR": "evil49",
-  "#Q2CGYG9QL": "---Don---",
   "#Q90CQPQJ2": "EJ",
   "#QC9UGLJ2P": "fc",
   "#QCLRUCRCP": "Ooh",
@@ -938,8 +889,6 @@
   "#QUJ9JLLCQ": "Ana Maria",
   "#QVPL0CQ2U": "\u1d05\u026a\u1d22\u1d1c\ua731\u1d00\u1d48\u02e3",
   "#R0282CYPG": "VIKRAM D",
-  "#R22RUVQ8G": "ShipanDas",
-  "#Y20C8G2G": "Johhny",
   "#Y9PRVL0VC": "shuvo kazi",
   "#YC92GUGVG": "Teuflischen",
   "#YCUL9P2JG": "izzy",
@@ -1014,7 +963,6 @@
    "wars": 1
   }
  },
- "mvp_week": "2026-W52",
  "news": {
   "league": "Gold League III",
   "level": 13,
@@ -1028,7 +976,6 @@
    "#9LY88Q2YP": 16,
    "#9U2JYPR08": 16,
    "#9VJPPCPCC": 17,
-   "#G22VU00L9": 16,
    "#G8P2P8L2G": 16,
    "#G9R929YJC": 17,
    "#GG2CRG8RL": 18,
@@ -1037,7 +984,6 @@
    "#GUCQJJC98": 15,
    "#GVCGRRUUU": 17,
    "#GVRL00QVC": 17,
-   "#GVY2P9029": 16,
    "#GYG0GCP9Y": 16,
    "#L280RU8C9": 19,
    "#L288P2GL": 19,
@@ -1050,7 +996,6 @@
    "#P2L20GL8": 18,
    "#PL2R2VRVJ": 16,
    "#PLGRRUYR": 18,
-   "#Q2CGYG9QL": 18,
    "#Q90CQPQJ2": 16,
    "#QC9UGLJ2P": 17,
    "#QCLRUCRCP": 18,
@@ -1061,8 +1006,6 @@
    "#QUJ9JLLCQ": 18,
    "#QVPL0CQ2U": 16,
    "#R0282CYPG": 15,
-   "#R22RUVQ8G": 18,
-   "#Y20C8G2G": 17,
    "#Y9PRVL0VC": 17,
    "#YC92GUGVG": 16,
    "#YCUL9P2JG": 17,
@@ -1079,7 +1022,7 @@
  },
  "report_at": "2026-12-30T01:08:57.727505+00:00",
  "report_day": "2026-12-26",
- "report_digest": "2c44733d450aaf76338d8f71c3f8db5da954432a",
+ "report_digest": "93477198c3245a771f2823c3abf79e07743f79c9",
  "report_msg": "1587638623233245369",
  "repost": "white-1",
  "season": {
@@ -1242,161 +1185,5 @@
   "#YV2ULJUYC": [
    1
   ]
- },
- "week_stars": {
-  "#800QJGC9Y": {
-   "hits": 4,
-   "name": "Aditya Lahane",
-   "pct": 375,
-   "stars": 10,
-   "triples": 2
-  },
-  "#88P8YC0L9": {
-   "hits": 4,
-   "name": "Buen",
-   "pct": 297,
-   "stars": 5,
-   "triples": 0
-  },
-  "#9Y2QQJJ98": {
-   "hits": 4,
-   "name": "The Warrior",
-   "pct": 386,
-   "stars": 11,
-   "triples": 3
-  },
-  "#GLJ2PQ892": {
-   "hits": 1,
-   "name": "}Lukai{",
-   "pct": 79,
-   "stars": 2,
-   "triples": 0
-  },
-  "#GUCQJJC98": {
-   "hits": 2,
-   "name": "DearRandomBgst",
-   "pct": 157,
-   "stars": 4,
-   "triples": 0
-  },
-  "#L280RU8C9": {
-   "hits": 0,
-   "name": "Leonida",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#L8UR092YR": {
-   "hits": 2,
-   "name": "Gabby_050108",
-   "pct": 177,
-   "stars": 4,
-   "triples": 1
-  },
-  "#LYGQ8GCQU": {
-   "hits": 0,
-   "name": "PsYcH0_ViK\u00d7\u035c\u00d7",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#PL2R2VRVJ": {
-   "hits": 2,
-   "name": "DeStInYsurvivor",
-   "pct": 176,
-   "stars": 4,
-   "triples": 0
-  },
-  "#PLGRRUYR": {
-   "hits": 6,
-   "name": "evil49",
-   "pct": 481,
-   "stars": 14,
-   "triples": 2
-  },
-  "#Q90CQPQJ2": {
-   "hits": 4,
-   "name": "EJ",
-   "pct": 285,
-   "stars": 8,
-   "triples": 0
-  },
-  "#QC9UGLJ2P": {
-   "hits": 4,
-   "name": "fc",
-   "pct": 400,
-   "stars": 12,
-   "triples": 4
-  },
-  "#QCLRUCRCP": {
-   "hits": 2,
-   "name": "Ooh",
-   "pct": 200,
-   "stars": 6,
-   "triples": 2
-  },
-  "#QJ9Q092QV": {
-   "hits": 2,
-   "name": "D R \u4e48 K E N\u00b0\u4e97",
-   "pct": 200,
-   "stars": 6,
-   "triples": 2
-  },
-  "#QLLG9RR2G": {
-   "hits": 0,
-   "name": "natural rig",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#QVPL0CQ2U": {
-   "hits": 2,
-   "name": "\u1d05\u026a\u1d22\u1d1c\ua731\u1d00\u1d48\u02e3",
-   "pct": 196,
-   "stars": 5,
-   "triples": 1
-  },
-  "#QY9V9CU8G": {
-   "hits": 0,
-   "name": "RYOMEN",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#Y9PRVL0VC": {
-   "hits": 0,
-   "name": "shuvo kazi",
-   "pct": 0,
-   "stars": 0,
-   "triples": 0
-  },
-  "#YC92GUGVG": {
-   "hits": 2,
-   "name": "Teuflischen",
-   "pct": 147,
-   "stars": 3,
-   "triples": 0
-  },
-  "#YCUL9P2JG": {
-   "hits": 6,
-   "name": "izzy",
-   "pct": 483,
-   "stars": 7,
-   "triples": 0
-  },
-  "#YP0LLCRCR": {
-   "hits": 4,
-   "name": "KholeK",
-   "pct": 348,
-   "stars": 7,
-   "triples": 0
-  },
-  "#YV2ULJUYC": {
-   "hits": 1,
-   "name": "De_Tokz",
-   "pct": 91,
-   "stars": 2,
-   "triples": 0
-  }
  }
 }
