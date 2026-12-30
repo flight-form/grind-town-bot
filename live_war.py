@@ -14,7 +14,7 @@ What it does each run:
   * Raid Weekend card, clan news.
   * Sunday: donation leaderboard and (last week of the season) season recap.
   * Leaders: one Kick List card (who to kick, who to leave out of the next war) and
-    an alert when someone joins rushed or below the league requirement.
+    an alert when someone joins rushed, with few war stars, or below the league requirement.
 State lives in state.json between runs.
 """
 
@@ -639,6 +639,7 @@ def league_rank(p):
 # hero level caps per Town Hall (from coc.py's game data)
 HERO_CAPS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hero_caps.json")
 RUSHED_BELOW = 60   # percent
+MIN_WAR_STARS = 100  # for Town Hall 15 and up
 
 
 def hero_pct(p):
@@ -655,7 +656,7 @@ def hero_pct(p):
 
 
 def check_new_members(clan, joined_tags):
-    """Tell leaders right away when someone joins rushed or below the league requirement."""
+    """Tell leaders right away when someone joins rushed, with few war stars, or below the league requirement."""
     if not LEADER_HOOK or not joined_tags:
         return
     by_tag = {m["tag"]: m for m in clan.get("memberList", [])}
@@ -665,13 +666,16 @@ def check_new_members(clan, joined_tags):
         rank = league_rank(p) or league_rank(by_tag.get(t, {}))
         pct = hero_pct(p)
         rushed = pct is not None and pct < RUSHED_BELOW
-        if rank < MIN_LEAGUE or rushed:
+        ws = p.get("warStars")
+        green = ws is not None and p.get("townHallLevel", 0) >= 15 and ws < MIN_WAR_STARS
+        if rank < MIN_LEAGUE or rushed or green:
             war = "war opt-in" if p.get("warPreference") == "in" else "war opt-out"
             low.append(f"**{esc(p.get('name', by_tag.get(t, {}).get('name', t)))}** \u2014 "
                        f"{'league ' + str(rank) if rank else 'unranked'}, TH{p.get('townHallLevel', '?')}, {war}"
-                       + (f", rushed (heroes {pct}%)" if rushed else ""))
+                       + (f", rushed (heroes {pct}%)" if rushed else "")
+                       + (f", only {ws} war stars" if green else ""))
     if low:
-        emb, fl = styled("Check these new members", f"Rushed or below league {MIN_LEAGUE}.",
+        emb, fl = styled("Check these new members", f"Rushed, few war stars, or below league {MIN_LEAGUE}.",
                          [f(plural(len(low), "member"), clip("\n".join(low)), False)], divider=False)
         send(LEADER_HOOK, emb, png=fl)
         print("Posted new member check.")
