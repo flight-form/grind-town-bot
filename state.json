@@ -20,23 +20,43 @@
    "v": 4,
    "warstars": 1256
   },
-  "#800QJGC9Y": {
+  "#22U0VC00U": {
    "heroes": 97,
+   "name": "hell boy",
+   "pref": "in",
+   "role": "member",
+   "sig": [
+    4066581724,
+    0,
+    236,
+    3305,
+    0,
+    0,
+    701535,
+    18,
+    10
+   ],
+   "since": "2026-12-30T10:03:16.063784+00:00",
+   "v": 4,
+   "warstars": 1636
+  },
+  "#800QJGC9Y": {
+   "heroes": 98,
    "name": "Aditya Lahane",
    "pref": "in",
    "role": "coLeader",
    "sig": [
-    4008277656,
+    4012938182,
     0,
     201,
     3240,
-    281,
+    336,
     156,
     940109,
     15,
     9
    ],
-   "since": "2026-12-29T16:44:38.210029+00:00",
+   "since": "2026-12-30T10:03:16.063784+00:00",
    "v": 4,
    "warstars": 843
   },
@@ -80,6 +100,66 @@
    "v": 4,
    "warstars": 1389
   },
+  "#8Y0RJYPQ": {
+   "heroes": 91,
+   "name": "SomeCanadianGuy",
+   "pref": "in",
+   "role": "member",
+   "sig": [
+    1755601117,
+    0,
+    177,
+    3565,
+    0,
+    0,
+    1449924,
+    15,
+    10
+   ],
+   "since": "2026-12-30T10:03:16.063784+00:00",
+   "v": 4,
+   "warstars": 182
+  },
+  "#8YG8U8QQJ": {
+   "heroes": 95,
+   "name": "JD master",
+   "pref": "in",
+   "role": "member",
+   "sig": [
+    4038088196,
+    0,
+    217,
+    4010,
+    0,
+    0,
+    2184954,
+    18,
+    10
+   ],
+   "since": "2026-12-30T10:03:16.063784+00:00",
+   "v": 4,
+   "warstars": 587
+  },
+  "#90UJJYVQ8": {
+   "heroes": 79,
+   "name": "The Ghost City",
+   "pref": "in",
+   "role": "member",
+   "sig": [
+    4029471998,
+    0,
+    222,
+    4325,
+    0,
+    0,
+    804334,
+    17,
+    10
+   ],
+   "since": "2026-12-30T10:03:16.063784+00:00",
+   "v": 4,
+   "warstars": 1964
+  },
   "#99RCL8LYR": {
    "heroes": 100,
    "name": "Rajdeep Saha",
@@ -120,23 +200,43 @@
    "v": 4,
    "warstars": 190
   },
+  "#9QUVJY8UU": {
+   "heroes": 84,
+   "name": "AfzaL HossaiN",
+   "pref": "in",
+   "role": "member",
+   "sig": [
+    4041459897,
+    0,
+    234,
+    4990,
+    0,
+    0,
+    5574831,
+    18,
+    10
+   ],
+   "since": "2026-12-30T10:03:16.063784+00:00",
+   "v": 4,
+   "warstars": 2062
+  },
   "#9U2JYPR08": {
    "heroes": 97,
    "name": "joto",
    "pref": "in",
    "role": "member",
    "sig": [
-    4025189705,
+    4025213730,
     0,
     204,
-    3443,
+    3450,
     0,
     53,
     173118,
     16,
     10
    ],
-   "since": "2026-12-29T16:44:38.210029+00:00",
+   "since": "2026-12-30T10:03:16.063784+00:00",
    "v": 4,
    "warstars": 521
   },
@@ -179,6 +279,26 @@
    "since": "2026-12-29T16:44:38.210029+00:00",
    "v": 4,
    "warstars": 342
+  },
+  "#G9QULY2C8": {
+   "heroes": 89,
+   "name": "big chief",
+   "pref": "in",
+   "role": "member",
+   "sig": [
+    4046495037,
+    0,
+    205,
+    3161,
+    0,
+    0,
+    1602613,
+    19,
+    10
+   ],
+   "since": "2026-12-30T10:03:16.063784+00:00",
+   "v": 4,
+   "warstars": 321
   },
   "#G9R929YJC": {
    "heroes": 77,
@@ -246,17 +366,17 @@
    "pref": "in",
    "role": "member",
    "sig": [
-    4044347096,
+    4044394018,
     0,
     197,
     4696,
     123,
-    204,
+    262,
     1756008,
     17,
     10
    ],
-   "since": "2026-12-29T22:27:07.272031+00:00",
+   "since": "2026-12-30T10:03:16.063784+00:00",
    "v": 4,
    "warstars": 818
   },
@@ -366,7 +486,7 @@
    "pref": "in",
    "role": "admin",
    "sig": [
-    2657168880,
+    2657168886,
     0,
     172,
     2449,
@@ -376,7 +496,7 @@
     15,
     8
    ],
-   "since": "2026-12-29T16:44:38.210029+00:00",
+   "since": "2026-12-30T10:03:16.063784+00:00",
    "v": 4,
    "warstars": 823
   },
@@ -400,13 +520,33 @@
    "v": 4,
    "warstars": 449
   },
+  "#LRYV2CU0V": {
+   "heroes": 87,
+   "name": "Pancake",
+   "pref": "in",
+   "role": "member",
+   "sig": [
+    4022356717,
+    12,
+    145,
+    2544,
+    0,
+    0,
+    1065305,
+    15,
+    9
+   ],
+   "since": "2026-12-30T10:03:16.063784+00:00",
+   "v": 4,
+   "warstars": 673
+  },
   "#LU9YVL9UR": {
    "heroes": 98,
    "name": "tochukwu",
    "pref": "out",
    "role": "member",
    "sig": [
-    4026760380,
+    4026760392,
     0,
     204,
     4392,
@@ -416,7 +556,7 @@
     16,
     10
    ],
-   "since": "2026-12-29T16:44:38.210029+00:00",
+   "since": "2026-12-30T10:03:16.063784+00:00",
    "v": 4,
    "warstars": 613
   },
@@ -426,17 +566,17 @@
    "pref": "in",
    "role": "admin",
    "sig": [
-    2403465050,
+    2403465054,
     0,
     159,
     3238,
     2,
-    505,
+    555,
     162060,
     16,
     9
    ],
-   "since": "2026-12-29T22:27:07.272031+00:00",
+   "since": "2026-12-30T10:03:16.063784+00:00",
    "v": 4,
    "warstars": 167
   },
@@ -526,17 +666,17 @@
    "pref": "in",
    "role": "leader",
    "sig": [
-    3221419001,
+    3221420682,
     0,
     168,
     2954,
     83,
     113,
-    1192682,
+    1194362,
     16,
     10
    ],
-   "since": "2026-12-30T02:52:48.951886+00:00",
+   "since": "2026-12-30T10:03:16.063784+00:00",
    "v": 4,
    "warstars": 721
   },
@@ -600,6 +740,26 @@
    "v": 4,
    "warstars": 1075
   },
+  "#QP908RJ9J": {
+   "heroes": 100,
+   "name": "cj",
+   "pref": "in",
+   "role": "member",
+   "sig": [
+    4055996184,
+    0,
+    241,
+    3660,
+    0,
+    0,
+    2750822,
+    19,
+    10
+   ],
+   "since": "2026-12-30T10:03:16.063784+00:00",
+   "v": 4,
+   "warstars": 1791
+  },
   "#QPVQR9RLC": {
    "heroes": 52,
    "name": "emon chakma",
@@ -646,7 +806,7 @@
    "pref": "in",
    "role": "member",
    "sig": [
-    2669300778,
+    2669300834,
     0,
     173,
     2420,
@@ -656,9 +816,29 @@
     16,
     9
    ],
-   "since": "2026-12-29T16:44:38.210029+00:00",
+   "since": "2026-12-30T10:03:16.063784+00:00",
    "v": 4,
    "warstars": 325
+  },
+  "#QVRQG2UVY": {
+   "heroes": 80,
+   "name": "lure don",
+   "pref": "in",
+   "role": "member",
+   "sig": [
+    4025297006,
+    0,
+    182,
+    3426,
+    0,
+    0,
+    2745179,
+    18,
+    10
+   ],
+   "since": "2026-12-30T10:03:16.063784+00:00",
+   "v": 4,
+   "warstars": 687
   },
   "#R0282CYPG": {
    "heroes": 57,
@@ -679,6 +859,46 @@
    "since": "2026-12-28T07:19:19.966642+00:00",
    "v": 4,
    "warstars": 404
+  },
+  "#U0U2YUVU": {
+   "heroes": 99,
+   "name": "danilo",
+   "pref": "in",
+   "role": "member",
+   "sig": [
+    4056072752,
+    0,
+    230,
+    2729,
+    108,
+    0,
+    3137241,
+    18,
+    10
+   ],
+   "since": "2026-12-30T10:03:16.063784+00:00",
+   "v": 4,
+   "warstars": 1517
+  },
+  "#UPLUG9YL": {
+   "heroes": 83,
+   "name": "rock",
+   "pref": "in",
+   "role": "member",
+   "sig": [
+    4095455541,
+    0,
+    249,
+    3793,
+    0,
+    0,
+    2485880,
+    19,
+    10
+   ],
+   "since": "2026-12-30T10:03:16.063784+00:00",
+   "v": 4,
+   "warstars": 940
   },
   "#YC92GUGVG": {
    "heroes": 88,
@@ -711,12 +931,12 @@
     222,
     4163,
     208,
-    165,
+    220,
     703050,
     17,
     10
    ],
-   "since": "2026-12-30T01:48:22.669266+00:00",
+   "since": "2026-12-30T10:03:16.063784+00:00",
    "v": 4,
    "warstars": 1124
   },
@@ -741,12 +961,12 @@
    "warstars": 750
   },
   "#YQPJJL8CL": {
-   "heroes": 69,
+   "heroes": 70,
    "name": "Rohit Rai",
    "pref": "out",
    "role": "member",
    "sig": [
-    2904655950,
+    2917564602,
     0,
     189,
     2660,
@@ -756,7 +976,7 @@
     17,
     8
    ],
-   "since": "2026-12-19T02:33:21.987538+00:00",
+   "since": "2026-12-30T10:03:16.063784+00:00",
    "v": 4,
    "warstars": 356
   },
@@ -796,14 +1016,20 @@
  ],
  "members": {
   "#228GRC0UL": "Vital",
+  "#22U0VC00U": "hell boy",
   "#800QJGC9Y": "Aditya Lahane",
   "#88P8YC0L9": "Buen",
   "#8GV8UPGLG": "yuda",
+  "#8Y0RJYPQ": "SomeCanadianGuy",
+  "#8YG8U8QQJ": "JD master",
+  "#90UJJYVQ8": "The Ghost City",
   "#99RCL8LYR": "Rajdeep Saha",
   "#9J99R9G09": "sealteam3white",
+  "#9QUVJY8UU": "AfzaL HossaiN",
   "#9U2JYPR08": "joto",
   "#9VJPPCPCC": "ANKOOL",
   "#G8P2P8L2G": "GOEzethes11",
+  "#G9QULY2C8": "big chief",
   "#G9R929YJC": "GR",
   "#GG2CRG8RL": "Anya",
   "#GJ28V8Y2J": "alvin",
@@ -815,6 +1041,7 @@
   "#L288P2GL": "Mr.oRyt!!!",
   "#L8UR092YR": "Gabby_050108",
   "#LRCQYQUQC": "ziad_kurd",
+  "#LRYV2CU0V": "Pancake",
   "#LU9YVL9UR": "tochukwu",
   "#LYLUJLL9R": "rishu.gen",
   "#LYYVRR08G": "Ro",
@@ -825,10 +1052,14 @@
   "#QC9UGLJ2P": "fc",
   "#QCLRUCRCP": "Ooh",
   "#QJ9Q092QV": "D R \u4e48 K E N\u00b0\u4e97",
+  "#QP908RJ9J": "cj",
   "#QPVQR9RLC": "emon chakma",
   "#QQ0J0GRQP": "nobita",
   "#QVPL0CQ2U": "\u1d05\u026a\u1d22\u1d1c\ua731\u1d00\u1d48\u02e3",
+  "#QVRQG2UVY": "lure don",
   "#R0282CYPG": "VIKRAM D",
+  "#U0U2YUVU": "danilo",
+  "#UPLUG9YL": "rock",
   "#YC92GUGVG": "Teuflischen",
   "#YCUL9P2JG": "izzy",
   "#YGPLGRQGG": "ARIF ALBI",
@@ -888,14 +1119,20 @@
   "streak": 1,
   "th": {
    "#228GRC0UL": 16,
+   "#22U0VC00U": 18,
    "#800QJGC9Y": 15,
    "#88P8YC0L9": 14,
    "#8GV8UPGLG": 18,
+   "#8Y0RJYPQ": 15,
+   "#8YG8U8QQJ": 18,
+   "#90UJJYVQ8": 17,
    "#99RCL8LYR": 17,
    "#9J99R9G09": 17,
+   "#9QUVJY8UU": 18,
    "#9U2JYPR08": 16,
    "#9VJPPCPCC": 17,
    "#G8P2P8L2G": 16,
+   "#G9QULY2C8": 19,
    "#G9R929YJC": 17,
    "#GG2CRG8RL": 18,
    "#GJ28V8Y2J": 16,
@@ -907,6 +1144,7 @@
    "#L288P2GL": 19,
    "#L8UR092YR": 15,
    "#LRCQYQUQC": 17,
+   "#LRYV2CU0V": 15,
    "#LU9YVL9UR": 16,
    "#LYLUJLL9R": 16,
    "#LYYVRR08G": 16,
@@ -917,10 +1155,14 @@
    "#QC9UGLJ2P": 17,
    "#QCLRUCRCP": 18,
    "#QJ9Q092QV": 18,
+   "#QP908RJ9J": 19,
    "#QPVQR9RLC": 17,
    "#QQ0J0GRQP": 16,
    "#QVPL0CQ2U": 16,
+   "#QVRQG2UVY": 18,
    "#R0282CYPG": 15,
+   "#U0U2YUVU": 18,
+   "#UPLUG9YL": 19,
    "#YC92GUGVG": 16,
    "#YCUL9P2JG": 17,
    "#YGPLGRQGG": 18,
@@ -936,7 +1178,7 @@
  },
  "report_at": "2026-12-30T01:08:57.727505+00:00",
  "report_day": "2026-12-26",
- "report_digest": "83167fbab93656f1aeee99a55e746c8c5563b863",
+ "report_digest": "4d8174755f76df66171b4861e98e4bc287c61d8d",
  "report_msg": "1587638623233245369",
  "repost": "white-1",
  "season": {
