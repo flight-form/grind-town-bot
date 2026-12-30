@@ -638,7 +638,7 @@ def league_rank(p):
 
 # hero level caps per Town Hall (from coc.py's game data)
 HERO_CAPS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hero_caps.json")
-RUSHED_BELOW = 80   # percent
+RUSHED_BELOW = 60   # percent
 
 
 def hero_pct(p):
