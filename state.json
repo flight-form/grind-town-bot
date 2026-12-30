@@ -399,25 +399,6 @@
    "since": "2026-12-29T16:44:38.210029+00:00",
    "v": 4
   },
-  "#LYGQ8GCQU": {
-   "heroes": 49,
-   "name": "PsYcH0_ViK\u00d7\u035c\u00d7",
-   "pref": "in",
-   "role": "member",
-   "sig": [
-    608579861,
-    0,
-    137,
-    2669,
-    0,
-    0,
-    209769,
-    16,
-    10
-   ],
-   "since": "2026-12-29T16:44:38.210029+00:00",
-   "v": 4
-  },
   "#LYLUJLL9R": {
    "heroes": 55,
    "name": "rishu.gen",
@@ -589,25 +570,6 @@
    "since": "2026-12-29T22:27:07.272031+00:00",
    "v": 4
   },
-  "#QLLG9RR2G": {
-   "heroes": 63,
-   "name": "natural rig",
-   "pref": "in",
-   "role": "member",
-   "sig": [
-    3685926335,
-    0,
-    158,
-    2858,
-    0,
-    0,
-    482165,
-    16,
-    10
-   ],
-   "since": "2026-12-29T16:44:38.210029+00:00",
-   "v": 4
-  },
   "#QPVQR9RLC": {
    "heroes": 52,
    "name": "emon chakma",
@@ -701,25 +663,6 @@
     10
    ],
    "since": "2026-12-28T07:19:19.966642+00:00",
-   "v": 4
-  },
-  "#Y9PRVL0VC": {
-   "heroes": 85,
-   "name": "shuvo kazi",
-   "pref": "in",
-   "role": "member",
-   "sig": [
-    3952195200,
-    0,
-    186,
-    2541,
-    0,
-    0,
-    128760,
-    17,
-    10
-   ],
-   "since": "2026-12-29T22:27:07.272031+00:00",
    "v": 4
   },
   "#YC92GUGVG": {
@@ -853,7 +796,6 @@
   "#L8UR092YR": "Gabby_050108",
   "#LRCQYQUQC": "ziad_kurd",
   "#LU9YVL9UR": "tochukwu",
-  "#LYGQ8GCQU": "PsYcH0_ViK\u00d7\u035c\u00d7",
   "#LYLUJLL9R": "rishu.gen",
   "#LYYVRR08G": "Ro",
   "#P2L20GL8": "john wilburn",
@@ -863,13 +805,11 @@
   "#QC9UGLJ2P": "fc",
   "#QCLRUCRCP": "Ooh",
   "#QJ9Q092QV": "D R \u4e48 K E N\u00b0\u4e97",
-  "#QLLG9RR2G": "natural rig",
   "#QPVQR9RLC": "emon chakma",
   "#QQ0J0GRQP": "nobita",
   "#QUJ9JLLCQ": "Ana Maria",
   "#QVPL0CQ2U": "\u1d05\u026a\u1d22\u1d1c\ua731\u1d00\u1d48\u02e3",
   "#R0282CYPG": "VIKRAM D",
-  "#Y9PRVL0VC": "shuvo kazi",
   "#YC92GUGVG": "Teuflischen",
   "#YCUL9P2JG": "izzy",
   "#YGPLGRQGG": "ARIF ALBI",
@@ -912,25 +852,10 @@
    "name": "ziad_kurd",
    "wars": 1
   },
-  "#LYGQ8GCQU": {
-   "hits": 4,
-   "name": "PsYcH0_ViK\u00d7\u035c\u00d7",
-   "wars": 2
-  },
   "#QJ9Q092QV": {
    "hits": 2,
    "name": "D R \u4e48 K E N\u00b0\u4e97",
    "wars": 1
-  },
-  "#QLLG9RR2G": {
-   "hits": 3,
-   "name": "natural rig",
-   "wars": 2
-  },
-  "#Y9PRVL0VC": {
-   "hits": 4,
-   "name": "shuvo kazi",
-   "wars": 2
   },
   "#YV2ULJUYC": {
    "hits": 1,
@@ -964,7 +889,6 @@
    "#L8UR092YR": 15,
    "#LRCQYQUQC": 17,
    "#LU9YVL9UR": 16,
-   "#LYGQ8GCQU": 16,
    "#LYLUJLL9R": 16,
    "#LYYVRR08G": 16,
    "#P2L20GL8": 18,
@@ -974,13 +898,11 @@
    "#QC9UGLJ2P": 17,
    "#QCLRUCRCP": 18,
    "#QJ9Q092QV": 18,
-   "#QLLG9RR2G": 16,
    "#QPVQR9RLC": 17,
    "#QQ0J0GRQP": 16,
    "#QUJ9JLLCQ": 18,
    "#QVPL0CQ2U": 16,
    "#R0282CYPG": 15,
-   "#Y9PRVL0VC": 17,
    "#YC92GUGVG": 16,
    "#YCUL9P2JG": 17,
    "#YGPLGRQGG": 18,
@@ -996,7 +918,7 @@
  },
  "report_at": "2026-12-30T01:08:57.727505+00:00",
  "report_day": "2026-12-26",
- "report_digest": "93477198c3245a771f2823c3abf79e07743f79c9",
+ "report_digest": "6b57c24dee7ea2e84373f86be3ea3e55f761e714",
  "report_msg": "1587638623233245369",
  "repost": "white-1",
  "season": {
@@ -1104,10 +1026,6 @@
   "#LRCQYQUQC": [
    0
   ],
-  "#LYGQ8GCQU": [
-   0,
-   0
-  ],
   "#PL2R2VRVJ": [
    2,
    2
@@ -1131,19 +1049,11 @@
    0,
    2
   ],
-  "#QLLG9RR2G": [
-   1,
-   0
-  ],
   "#QPVQR9RLC": [
    2
   ],
   "#QVPL0CQ2U": [
    2
-  ],
-  "#Y9PRVL0VC": [
-   0,
-   0
   ],
   "#YC92GUGVG": [
    2,
