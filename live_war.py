@@ -14,7 +14,7 @@ What it does each run:
   * Raid Weekend card, clan news.
   * Sunday: donation leaderboard and (last week of the season) season recap.
   * Leaders: one Kick List card (who to kick, who to leave out of the next war) and
-    an alert when someone joins below the league requirement.
+    an alert when someone joins rushed or below the league requirement.
 State lives in state.json between runs.
 """
 
@@ -636,8 +636,26 @@ def league_rank(p):
     return lid - 105000000 if isinstance(lid, int) and lid >= 105000000 else 0
 
 
+# hero level caps per Town Hall (from coc.py's game data)
+HERO_CAPS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hero_caps.json")
+RUSHED_BELOW = 80   # percent
+
+
+def hero_pct(p):
+    """Hero levels as a percent of what was maxed at the PREVIOUS Town Hall.
+    None when it can't be judged."""
+    th = str((p.get("townHallLevel") or 0) - 1)
+    with open(HERO_CAPS_FILE) as fh:
+        caps = json.load(fh)
+    have = {h["name"]: h.get("level", 0) for h in p.get("heroes", []) if h.get("village") == "home"}
+    need = {n: c[th] for n, c in caps.items() if th in c}
+    if not need:
+        return None
+    return int(100 * sum(min(have.get(n, 0), c) for n, c in need.items()) / sum(need.values()))
+
+
 def check_new_members(clan, joined_tags):
-    """Tell leaders right away when someone joins below the league requirement."""
+    """Tell leaders right away when someone joins rushed or below the league requirement."""
     if not LEADER_HOOK or not joined_tags:
         return
     by_tag = {m["tag"]: m for m in clan.get("memberList", [])}
@@ -645,15 +663,18 @@ def check_new_members(clan, joined_tags):
     for t in joined_tags:
         p = coc(f"/players/{q(t)}") or by_tag.get(t, {})
         rank = league_rank(p) or league_rank(by_tag.get(t, {}))
-        if rank < MIN_LEAGUE:
+        pct = hero_pct(p)
+        rushed = pct is not None and pct < RUSHED_BELOW
+        if rank < MIN_LEAGUE or rushed:
             war = "war opt-in" if p.get("warPreference") == "in" else "war opt-out"
             low.append(f"**{esc(p.get('name', by_tag.get(t, {}).get('name', t)))}** \u2014 "
-                       f"{'league ' + str(rank) if rank else 'unranked'}, TH{p.get('townHallLevel', '?')}, {war}")
+                       f"{'league ' + str(rank) if rank else 'unranked'}, TH{p.get('townHallLevel', '?')}, {war}"
+                       + (f", rushed (heroes {pct}%)" if rushed else ""))
     if low:
-        emb, fl = styled("New members below league 25", "Probably joined off an old invite.",
+        emb, fl = styled("Check these new members", f"Rushed or below league {MIN_LEAGUE}.",
                          [f(plural(len(low), "member"), clip("\n".join(low)), False)], divider=False)
         send(LEADER_HOOK, emb, png=fl)
-        print("Posted low-league joiners.")
+        print("Posted new member check.")
 
 
 def job_members(state, clan):
@@ -930,7 +951,7 @@ def job_activity(state, clan):
         if rec.get("v") == 4 and old:
             if any(n > o for n, o in zip(sig, old)) or p.get("warPreference") != rec.get("pref"):
                 touch(rec, NOW)
-        rec.update(sig=sig, v=4, pref=p.get("warPreference"))
+        rec.update(sig=sig, v=4, pref=p.get("warPreference"), heroes=hero_pct(p))
 
     # raid weekend attacks prove they played that weekend
     raid = coc(f"/clans/{q(CLAN_TAG)}/capitalraidseasons?limit=1")
