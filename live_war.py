@@ -12,7 +12,7 @@ What it does each run:
   * Live war card (regular wars and CWL), edited in place, re-posted when the war
     changes stage; ends as a recap.
   * Raid Weekend card, clan news.
-  * Sunday: donation leaderboard, war MVP, and (last week of the season) season recap.
+  * Sunday: donation leaderboard and (last week of the season) season recap.
   * Leaders: one Kick List card (who to kick, who to leave out of the next war) and
     an alert when someone joins below the league requirement.
 State lives in state.json between runs.
@@ -483,10 +483,6 @@ def result_embeds(war, is_cwl, clan=None):
     color = {"Winning": GREEN, "Losing": RED, "Tied": YELLOW}[status]
     members = us.get("members", [])
 
-    def score(m):
-        a = m.get("attacks", []) or []
-        return (sum(x.get("stars", 0) for x in a), sum(x.get("destructionPercentage", 0) for x in a))
-    mvp = max(members, key=score) if members else None
     atks = all_attacks(us)
     avg = sum(a.get("stars", 0) for a in atks) / len(atks) if atks else 0
     missed = sum(max(0, per - len(m.get("attacks", []) or [])) for m in members)
@@ -500,7 +496,7 @@ def result_embeds(war, is_cwl, clan=None):
         "fields": [
             f(us["name"], f"**{us.get('stars', 0)}** stars \u2022 {us.get('destructionPercentage', 0):.0f}%"),
             f(them["name"], f"**{them.get('stars', 0)}** stars \u2022 {them.get('destructionPercentage', 0):.0f}%"),
-            f("MVP", mvp["name"] if mvp else "-"),
+            f("Attacks used", f"{len(atks)} / {size * per}"),
             f("Triples", sum(1 for a in atks if a.get("stars") == 3)),
             f("Missed hits", missed),
             f("Record", rec),
@@ -601,13 +597,6 @@ def record_war(state, war, is_cwl):
                 best[tag] = (best.get(tag, []) + [[len(atks), max(a.get("stars", 0) for a in atks)]])[-2:]
             if first_time:
                 hist[tag] = (hist.get(tag, []) + [len(atks)])[-2:]
-        if first_time:
-            wk = state.setdefault("week_stars", {}).setdefault(
-                tag, {"name": m["name"], "stars": 0, "triples": 0, "pct": 0, "hits": 0})
-            wk.update(name=m["name"], stars=wk["stars"] + sum(a.get("stars", 0) for a in atks),
-                      triples=wk["triples"] + sum(1 for a in atks if a.get("stars") == 3),
-                      pct=wk["pct"] + sum(a.get("destructionPercentage", 0) for a in atks),
-                      hits=wk.get("hits", 0) + len(atks))
     state["last_skipped"] = [m["tag"] for m in war["clan"].get("members", []) if not m.get("attacks")]
     if first_time:
         state["counted_wars"] = (counted + [key])[-20:]
@@ -780,31 +769,6 @@ def job_raid(state, clan=None):
         sea["raids"] = sea.get("raids", 0) + 1
     rs.update(key=key, live=live, msg_id=new_id, done=not live)
     print("Posted raid card.")
-
-
-# ================================================================ war MVP of the week
-def job_mvp(state):
-    """Sunday: shout-out for the most war stars that week."""
-    if not sunday_window():
-        return
-    week = week_id()
-    if state.get("mvp_week") == week:
-        return
-    state["mvp_week"] = week
-    tally = state.pop("week_stars", {})
-    ranked = sorted(tally.values(), key=lambda r: (r["stars"], r["triples"], r["pct"]), reverse=True)
-    ranked = [r for r in ranked if r["stars"] > 0]
-    if not ranked:
-        return
-    mvp = ranked[0]
-    runners = [f"{i + 2}. **{esc(r['name'])}** \u2014 {r['stars']} stars" for i, r in enumerate(ranked[1:3])]
-    fields = [f("Stars", mvp["stars"]), f("Triples", mvp["triples"]),
-              f("Avg destruction", f"{mvp['pct'] / max(mvp.get('hits', 0), 1):.0f}%")]
-    if runners:
-        fields.append(f("Runners-up", "\n".join(runners), False))
-    emb, fl = styled("War MVP of the Week", f"**{esc(mvp['name'])}**", fields, foot="weekly")
-    send(WAR_HOOK, emb, png=fl)
-    print("Posted war MVP.")
 
 
 # ================================================================ base library
@@ -1065,6 +1029,8 @@ def main():
         state = json.load(open(STATE_FILE))
     except Exception:
         state = {}
+    state.pop("week_stars", None)
+    state.pop("mvp_week", None)
     if "msg_id" in state and "war" not in state:          # migrate v1 state
         state = {"war": {"key": state.get("war_id"), "stage": state.get("stage"),
                          "msg_id": state.get("msg_id")}}
@@ -1075,7 +1041,7 @@ def main():
     clan = coc(f"/clans/{q(CLAN_TAG)}")
     for job in (lambda: job_war(state, clan), lambda: job_cwl(state), lambda: job_members(state, clan),
                 lambda: job_donations(state, clan), lambda: job_raid(state, clan),
-                lambda: job_activity(state, clan), lambda: job_news(state, clan), lambda: job_season(state, clan), lambda: job_mvp(state), lambda: job_bases(state),
+                lambda: job_activity(state, clan), lambda: job_news(state, clan), lambda: job_season(state, clan), lambda: job_bases(state),
                 lambda: job_avatar(state)):
         try:                                   # one broken feature never stops the others
             job()
