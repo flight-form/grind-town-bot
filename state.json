@@ -95,25 +95,6 @@
    "since": "2026-12-25T07:00:00+00:00",
    "v": 4
   },
-  "#9LY88Q2YP": {
-   "heroes": 86,
-   "name": "NIDHI SONI",
-   "pref": "in",
-   "role": "member",
-   "sig": [
-    4016924040,
-    0,
-    187,
-    2880,
-    0,
-    81,
-    35360,
-    16,
-    9
-   ],
-   "since": "2026-12-28T17:55:48.652185+00:00",
-   "v": 4
-  },
   "#9U2JYPR08": {
    "heroes": 97,
    "name": "joto",
@@ -766,7 +747,7 @@
    "pref": "in",
    "role": "admin",
    "sig": [
-    4022704969,
+    4022704972,
     0,
     222,
     4163,
@@ -776,7 +757,7 @@
     17,
     10
    ],
-   "since": "2026-12-29T22:27:07.272031+00:00",
+   "since": "2026-12-30T01:48:22.669266+00:00",
    "v": 4
   },
   "#YGPLGRQGG": {
@@ -856,7 +837,6 @@
   "#88P8YC0L9": "Buen",
   "#8GV8UPGLG": "yuda",
   "#9J99R9G09": "sealteam3white",
-  "#9LY88Q2YP": "NIDHI SONI",
   "#9U2JYPR08": "joto",
   "#9VJPPCPCC": "ANKOOL",
   "#G8P2P8L2G": "GOEzethes11",
@@ -905,11 +885,6 @@
   "#9J99R9G09": {
    "hits": 2,
    "name": "sealteam3white",
-   "wars": 1
-  },
-  "#9LY88Q2YP": {
-   "hits": 2,
-   "name": "NIDHI SONI",
    "wars": 1
   },
   "#G8P2P8L2G": {
@@ -973,7 +948,6 @@
    "#88P8YC0L9": 14,
    "#8GV8UPGLG": 18,
    "#9J99R9G09": 17,
-   "#9LY88Q2YP": 16,
    "#9U2JYPR08": 16,
    "#9VJPPCPCC": 17,
    "#G8P2P8L2G": 16,
@@ -1104,9 +1078,6 @@
    2
   ],
   "#9J99R9G09": [
-   0
-  ],
-  "#9LY88Q2YP": [
    0
   ],
   "#9U2JYPR08": [
