@@ -955,7 +955,7 @@ def job_activity(state, clan):
         if rec.get("v") == 4 and old:
             if any(n > o for n, o in zip(sig, old)) or p.get("warPreference") != rec.get("pref"):
                 touch(rec, NOW)
-        rec.update(sig=sig, v=4, pref=p.get("warPreference"), heroes=hero_pct(p))
+        rec.update(sig=sig, v=4, pref=p.get("warPreference"), heroes=hero_pct(p), warstars=p.get("warStars"))
 
     # raid weekend attacks prove they played that weekend
     raid = coc(f"/clans/{q(CLAN_TAG)}/capitalraidseasons?limit=1")
