@@ -80,6 +80,26 @@
    "v": 4,
    "warstars": 1389
   },
+  "#99RCL8LYR": {
+   "heroes": 100,
+   "name": "Rajdeep Saha",
+   "pref": "in",
+   "role": "member",
+   "sig": [
+    4042180475,
+    0,
+    211,
+    3145,
+    113,
+    0,
+    2963871,
+    17,
+    10
+   ],
+   "since": "2026-12-30T02:52:48.951886+00:00",
+   "v": 4,
+   "warstars": 1237
+  },
   "#9J99R9G09": {
    "heroes": 59,
    "name": "sealteam3white",
@@ -186,7 +206,7 @@
    "pref": "in",
    "role": "member",
    "sig": [
-    4029338775,
+    4029338776,
     0,
     181,
     1748,
@@ -196,7 +216,7 @@
     18,
     7
    ],
-   "since": "2026-12-28T17:55:48.652185+00:00",
+   "since": "2026-12-30T02:52:48.951886+00:00",
    "v": 4,
    "warstars": 558
   },
@@ -506,17 +526,17 @@
    "pref": "in",
    "role": "leader",
    "sig": [
-    3221418999,
+    3221419001,
     0,
     168,
     2954,
     83,
-    0,
+    113,
     1192682,
     16,
     10
    ],
-   "since": "2026-12-29T22:27:07.272031+00:00",
+   "since": "2026-12-30T02:52:48.951886+00:00",
    "v": 4,
    "warstars": 721
   },
@@ -779,6 +799,7 @@
   "#800QJGC9Y": "Aditya Lahane",
   "#88P8YC0L9": "Buen",
   "#8GV8UPGLG": "yuda",
+  "#99RCL8LYR": "Rajdeep Saha",
   "#9J99R9G09": "sealteam3white",
   "#9U2JYPR08": "joto",
   "#9VJPPCPCC": "ANKOOL",
@@ -870,6 +891,7 @@
    "#800QJGC9Y": 15,
    "#88P8YC0L9": 14,
    "#8GV8UPGLG": 18,
+   "#99RCL8LYR": 17,
    "#9J99R9G09": 17,
    "#9U2JYPR08": 16,
    "#9VJPPCPCC": 17,
@@ -914,7 +936,7 @@
  },
  "report_at": "2026-12-30T01:08:57.727505+00:00",
  "report_day": "2026-12-26",
- "report_digest": "6b57c24dee7ea2e84373f86be3ea3e55f761e714",
+ "report_digest": "83167fbab93656f1aeee99a55e746c8c5563b863",
  "report_msg": "1587638623233245369",
  "repost": "white-1",
  "season": {
