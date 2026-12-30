@@ -9,18 +9,20 @@ Secrets (repo Settings > Secrets and variables > Actions):
                 (falls back to WAR_WEBHOOK)
 
 What it does each run:
-  * Live war card (regular wars AND CWL): one card, edited in place, re-posted
-    when the war changes stage so people get notified.
-  * Reminders at 4h and 1h left listing who still has attacks.
-  * End-of-war recap: result, MVP, best attacks, missed attacks.
-  * Weekly donation leaderboard (Sunday night, US Eastern).
-  * Member join / leave log (only if LOG_WEBHOOK is set).
+  * Live war card (regular wars and CWL), edited in place, re-posted when the war
+    changes stage; ends as a recap.
+  * Raid Weekend card, clan news.
+  * Sunday: donation leaderboard, war MVP, and (last week of the season) season recap.
+  * Leaders: one Kick List card (who to kick, who to leave out of the next war) and
+    an alert when someone joins below the league requirement.
 State lives in state.json between runs.
 """
 
 import datetime
+import hashlib
 import json
 import os
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -49,9 +51,16 @@ def http(url, method="GET", body=None, headers=None):
     if data:
         h["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=data, method=method, headers=h)
-    with urllib.request.urlopen(req, timeout=20) as r:
-        raw = r.read()
-        return json.loads(raw) if raw else None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                raw = r.read()
+                return json.loads(raw) if raw else None
+        except urllib.error.HTTPError as e:
+            # rate limit is safe to retry; server errors only when nothing would be posted twice
+            if attempt == 2 or not (e.code == 429 or (e.code >= 500 and method == "GET")):
+                raise
+            time.sleep(2 * (attempt + 1))
 
 
 def coc(path):
@@ -65,7 +74,7 @@ def coc(path):
             reason = json.load(e).get("reason", "")
         except Exception:
             reason = ""
-        raise SystemExit(f"Clash API error {e.code} {reason} on {path}")
+        raise RuntimeError(f"Clash API error {e.code} {reason} on {path}")
 
 
 def q(tag):
@@ -274,6 +283,21 @@ def ts(s):
 
 def rel(s):
     return f"<t:{int(ts(s).timestamp())}:R>"
+
+
+def esc(name):
+    return "".join("\\" + c if c in "\\*_~`|>[]" else c for c in str(name))
+
+
+def when(iso):
+    return datetime.datetime.fromisoformat(iso)
+
+
+def touch(rec, moment):
+    """Player was seen doing something at `moment`; never moves the timer backwards."""
+    moment = min(moment, NOW)
+    if "since" not in rec or moment > when(rec["since"]):
+        rec["since"] = moment.isoformat()
 
 
 def stars(n):
@@ -506,6 +530,7 @@ def job_war(state, clan=None):
         return
     key, stage = war_key(war), war["state"]
     same = ws.get("key") == key
+    record_war(state, war, is_cwl)
 
     if same and ws.get("stage") == "warEnded" and stage == "warEnded":
         print("War finished, recap already posted.")
@@ -543,46 +568,69 @@ def job_war(state, clan=None):
         ws.update({"key": key, "stage": stage, "msg_id": new_id})
         print(f"Posted new {stage} card.")
 
-    # every attack counts as activity
-    act = state.setdefault("activity", {})
-    for m in war["clan"].get("members", []):
-        if m.get("attacks"):
-            act.setdefault(m["tag"], {})["since"] = NOW.isoformat()
-    if stage == "warEnded" and ws.get("counted") != key:
-        per = per_member(war)
-        missed = state.setdefault("missed", {})
-        hist = state.setdefault("war_attacks", {})
-        skipped = []
-        for m in war["clan"].get("members", []):
-            used = len(m.get("attacks", []) or [])
-            n = per - used
-            if n > 0:
-                rec = missed.setdefault(m["tag"], {"name": m["name"], "wars": 0, "hits": 0})
-                rec.update(name=m["name"], wars=rec["wars"] + 1, hits=rec["hits"] + n)
-            # weekly MVP tally
-            wk = state.setdefault("week_stars", {}).setdefault(m["tag"], {"name": m["name"], "stars": 0, "triples": 0, "pct": 0, "hits": 0})
-            atks = m.get("attacks", []) or []
-            wk.update(name=m["name"], stars=wk["stars"] + sum(a.get("stars", 0) for a in atks),
-                      triples=wk["triples"] + sum(1 for a in atks if a.get("stars") == 3),
-                      pct=wk["pct"] + sum(a.get("destructionPercentage", 0) for a in atks),
-                      hits=wk.get("hits", 0) + len(atks))
-            # attacks in each regular war (CWL has 1 attack, so it's left out of the kick rule)
-            if not is_cwl:
-                hist[m["tag"]] = (hist.get(m["tag"], []) + [used])[-2:]
-            if used == 0:
-                skipped.append(m["name"])
-        state["last_skipped"] = [m["tag"] for m in war["clan"].get("members", []) if not m.get("attacks")]
-        ws["counted"] = key
-        if skipped and LEADER_HOOK:
-            emb, fl = styled("Didn't attack last war", "Keep these members out of the next war.", [
-                f(f"{plural(len(skipped), 'member')} vs {war['opponent']['name']}",
-                  clip("\n".join(sorted(skipped, key=str.lower))), False)], foot="leaders only", divider=False)
-            send(LEADER_HOOK, emb, png=fl)
-            print("Posted no-attack list.")
     if stage == "warEnded":
         for rid in ws.get("reminder_ids", []):
             delete(WAR_HOOK, rid)
         ws["reminder_ids"] = []
+
+
+def record_war(state, war, is_cwl):
+    """Activity from attacks, and (once per finished war) the stats the lists use."""
+    act = state.setdefault("activity", {})
+    ended = war["state"] == "warEnded"
+    for m in war["clan"].get("members", []):
+        if m.get("attacks"):
+            touch(act.setdefault(m["tag"], {}), ts(war["endTime"]) if ended else NOW)
+    if not ended:
+        return
+    key, per = war_key(war), per_member(war)
+    counted = state.setdefault("counted_wars", [])
+    old_key = state.get("war", {}).get("counted")
+    first_time = key not in counted and key != old_key
+    # filled for the war that was already counted before these lists existed
+    backfill = key == old_key and "star_wars" not in state
+    if not (first_time or backfill):
+        return
+    hist = state.setdefault("war_attacks", {})
+    best = state.setdefault("star_wars", {})
+    for m in war["clan"].get("members", []):
+        tag, atks = m["tag"], m.get("attacks", []) or []
+        # CWL gives one attack per war, so it stays out of the two-war rules
+        if not is_cwl:
+            if atks:
+                best[tag] = (best.get(tag, []) + [[len(atks), max(a.get("stars", 0) for a in atks)]])[-2:]
+            if first_time:
+                hist[tag] = (hist.get(tag, []) + [len(atks)])[-2:]
+        if first_time:
+            wk = state.setdefault("week_stars", {}).setdefault(
+                tag, {"name": m["name"], "stars": 0, "triples": 0, "pct": 0, "hits": 0})
+            wk.update(name=m["name"], stars=wk["stars"] + sum(a.get("stars", 0) for a in atks),
+                      triples=wk["triples"] + sum(1 for a in atks if a.get("stars") == 3),
+                      pct=wk["pct"] + sum(a.get("destructionPercentage", 0) for a in atks),
+                      hits=wk.get("hits", 0) + len(atks))
+    state["last_skipped"] = [m["tag"] for m in war["clan"].get("members", []) if not m.get("attacks")]
+    if first_time:
+        state["counted_wars"] = (counted + [key])[-20:]
+
+
+def job_cwl(state):
+    """CWL rounds overlap, so finished rounds are collected separately from the live card."""
+    group = coc(f"/clans/{q(CLAN_TAG)}/currentwar/leaguegroup")
+    if not group or group.get("state") not in ("inWar", "ended"):
+        return
+    for rnd in group.get("rounds", []):
+        for tag in rnd.get("warTags", []):
+            if tag == "#0" or tag in state.get("counted_wars", []):
+                continue
+            w = coc(f"/clanwarleagues/wars/{q(tag)}")
+            if not w or w.get("state") != "warEnded" or NOW - ts(w["endTime"]) > datetime.timedelta(days=3):
+                continue
+            if w["opponent"]["tag"] == CLAN_TAG:
+                w["clan"], w["opponent"] = w["opponent"], w["clan"]
+            if w["clan"]["tag"] != CLAN_TAG:
+                continue
+            w["attacksPerMember"], w["warTag"] = 1, tag
+            record_war(state, w, True)
 
 
 MIN_LEAGUE = 25
@@ -610,7 +658,7 @@ def check_new_members(clan, joined_tags):
         rank = league_rank(p) or league_rank(by_tag.get(t, {}))
         if rank < MIN_LEAGUE:
             war = "war opt-in" if p.get("warPreference") == "in" else "war opt-out"
-            low.append(f"**{p.get('name', by_tag.get(t, {}).get('name', t))}** \u2014 "
+            low.append(f"**{esc(p.get('name', by_tag.get(t, {}).get('name', t)))}** \u2014 "
                        f"{'league ' + str(rank) if rank else 'unranked'}, TH{p.get('townHallLevel', '?')}, {war}")
     if low:
         emb, fl = styled("New members below league 25", "Probably joined off an old invite.",
@@ -631,8 +679,8 @@ def job_members(state, clan):
         return clan
     joined = [now_members[t] for t in now_members if t not in old]
     left = [old[t] for t in old if t not in now_members]
-    lines = [f"**{n}** joined the clan" for n in joined] + \
-            [f"**{n}** left the clan" for n in left]
+    lines = [f"**{esc(n)}** joined the clan" for n in joined] + \
+            [f"**{esc(n)}** left the clan" for n in left]
     if lines:
         send(LOG_HOOK, [{"description": clip("\n".join(lines), 3500), "color": GREY,
                          "footer": footer(f"{len(now_members)}/50 members"),
@@ -641,11 +689,20 @@ def job_members(state, clan):
     return clan
 
 
+def sunday_window():
+    """Sunday 12:00 UTC to Monday 05:00 UTC (the reset). Wide, because GitHub can go
+    8 hours between runs."""
+    return (NOW.weekday() == 6 and NOW.hour >= 12) or (NOW.weekday() == 0 and NOW.hour < 5)
+
+
+def week_id():
+    return (NOW - datetime.timedelta(days=1)).strftime("%G-W%V")
+
+
 def job_donations(state, clan):
-    # Sunday 8pm-midnight US Eastern (UTC-5): Mon 01:00-05:00 UTC, before the Monday reset
-    if not clan or NOW.weekday() != 0 or not (1 <= NOW.hour < 5):
+    if not clan or not sunday_window():
         return
-    week = NOW.strftime("%G-W%V")
+    week = week_id()
     if state.get("dono_week") == week:
         return
     members = sorted(clan.get("memberList", []), key=lambda m: m.get("donations", 0), reverse=True)
@@ -655,7 +712,7 @@ def job_donations(state, clan):
         return
     total = sum(m.get("donations", 0) for m in members)
     last = state.get("dono_last_total") or 0
-    lines = [f"{i + 1}. **{m['name']}** \u2014 {m['donations']:,}" for i, m in enumerate(top[:5])]
+    lines = [f"{i + 1}. **{esc(m['name'])}** \u2014 {m['donations']:,}" for i, m in enumerate(top[:5])]
     fields = [f("Clan total", f"{total:,}"),
               f("Last week", f"{last:,}" if last else "-"),
               f("Donors", f"{sum(1 for m in members if m.get('donations', 0) > 0)} / {len(members)}"),
@@ -682,7 +739,7 @@ def job_raid(state, clan=None):
         return                                   # an old raid we never tracked
     raiders = sorted(season.get("members", []) or [],
                      key=lambda m: m.get("capitalResourcesLooted", 0), reverse=True)
-    lines = [f"{i + 1}. **{m['name']}** \u2014 {m.get('capitalResourcesLooted', 0):,}"
+    lines = [f"{i + 1}. **{esc(m['name'])}** \u2014 {m.get('capitalResourcesLooted', 0):,}"
              for i, m in enumerate(raiders[:3])]
     raided = {m["tag"] for m in raiders}
     roster = state.get("members") or {}
@@ -727,10 +784,10 @@ def job_raid(state, clan=None):
 
 # ================================================================ war MVP of the week
 def job_mvp(state):
-    """Sunday night (Mon 01:00-05:00 UTC): shout-out for the most war stars that week."""
-    if NOW.weekday() != 0 or not (1 <= NOW.hour < 5):
+    """Sunday: shout-out for the most war stars that week."""
+    if not sunday_window():
         return
-    week = NOW.strftime("%G-W%V")
+    week = week_id()
     if state.get("mvp_week") == week:
         return
     state["mvp_week"] = week
@@ -740,12 +797,12 @@ def job_mvp(state):
     if not ranked:
         return
     mvp = ranked[0]
-    runners = [f"{i + 2}. **{r['name']}** \u2014 {r['stars']} stars" for i, r in enumerate(ranked[1:3])]
+    runners = [f"{i + 2}. **{esc(r['name'])}** \u2014 {r['stars']} stars" for i, r in enumerate(ranked[1:3])]
     fields = [f("Stars", mvp["stars"]), f("Triples", mvp["triples"]),
               f("Avg destruction", f"{mvp['pct'] / max(mvp.get('hits', 0), 1):.0f}%")]
     if runners:
         fields.append(f("Runners-up", "\n".join(runners), False))
-    emb, fl = styled("War MVP of the Week", f"**{mvp['name']}**", fields, foot="weekly")
+    emb, fl = styled("War MVP of the Week", f"**{esc(mvp['name'])}**", fields, foot="weekly")
     send(WAR_HOOK, emb, png=fl)
     print("Posted war MVP.")
 
@@ -811,9 +868,10 @@ def job_season(state, clan):
         sea.update(wins=rec[0], losses=rec[1], ties=rec[2], since=NOW.strftime("%b %d"),
                    capital=sea.get("capital", 0), raids=sea.get("raids", 0))
         return
-    last_monday = NOW.weekday() == 0 and (NOW + datetime.timedelta(days=7)).month != NOW.month
-    month_id = NOW.strftime("%Y-%m")
-    if not (last_monday and 1 <= NOW.hour < 5) or state.get("season_posted") == month_id:
+    reset = NOW + datetime.timedelta(days=1 if NOW.weekday() == 6 else 0)   # that Monday
+    last_monday = (reset + datetime.timedelta(days=7)).month != reset.month
+    month_id = reset.strftime("%Y-%m")
+    if not (sunday_window() and last_monday) or state.get("season_posted") == month_id:
         return
     w, l, t = rec[0] - sea["wins"], rec[1] - sea["losses"], rec[2] - sea["ties"]
     members = clan.get("memberList", [])
@@ -853,7 +911,7 @@ def job_news(state, clan):
     for m in clan.get("memberList", []):
         was, now = old["th"].get(m["tag"]), m.get("townHallLevel")
         if was and now and now > was:
-            lines.append(f"**{m['name']}** upgraded to Town Hall {now}")
+            lines.append(f"**{esc(m['name'])}** upgraded to Town Hall {now}")
     if snap["level"] and old.get("level") and snap["level"] > old["level"]:
         lines.append(f"The clan hit **level {snap['level']}**")
     if snap["league"] and old.get("league") and snap["league"] != old["league"]:
@@ -872,62 +930,109 @@ ACTIVE_ACHIEVEMENTS = {
     "Gold Grab", "Elixir Escapade", "Heroic Heist", "Friend in Need", "Conqueror", "War Hero",
     "Games Champion", "Aggressive Capitalism", "Most Valuable Clanmate", "Nice and Tidy",
     "Sharing is caring", "Siege Sharer", "Well Seasoned", "Un-Build It", "War League Legend",
-    "Friend in Need", "Superb Work", "Counterspell", "Monolith Masher", "Ungrateful Child",
+    "Superb Work", "Counterspell", "Monolith Masher", "Ungrateful Child",
 }
 
 
-def activity_sig(tag, member):
-    p = coc(f"/players/{q(tag)}") or {}
+def activity_sig(p, member):
+    """Numbers that only rise when the player does something. Drops are season resets."""
     ach = sum(a.get("value", 0) for a in p.get("achievements", []) if a.get("name") in ACTIVE_ACHIEVEMENTS)
-    return [ach, p.get("attackWins", 0), p.get("expLevel", member.get("expLevel", 0)),
-            member.get("builderBaseTrophies", 0), member.get("donations", 0)]
+    return [ach, p.get("attackWins", 0), p.get("expLevel", 0), member.get("builderBaseTrophies", 0),
+            member.get("donations", 0), member.get("donationsReceived", 0),
+            p.get("clanCapitalContributions", 0), p.get("townHallLevel", 0),
+            p.get("builderHallLevel", 0)]
 
 
 def job_activity(state, clan):
-    """Track who is actually playing (loot, attacks, donations, clan games, capital,
-    war hits all count) and post a short daily kick list to leaders."""
+    """Track who is actually playing, then keep one short leader card: who to kick,
+    and who to leave out of the next war."""
     if not clan:
         return
     act = state.setdefault("activity", {})
     members = {m["tag"]: m for m in clan.get("memberList", [])}
     for t, m in members.items():
-        sig = activity_sig(t, m)
         rec = act.setdefault(t, {})
-        old = rec.get("sig")
-        if rec.get("v") != 3:                 # new signal: start from here, keep the timer
-            old = None
-            rec["v"] = 3
-        changed = old is not None and (sig[:4] != old[:4] or sig[4] > old[4])
-        if changed or "since" not in rec:
-            rec["since"] = NOW.isoformat()
-        rec["sig"], rec["name"], rec["role"] = sig, m["name"], m.get("role", "member")
-    for store in (act, state.get("war_attacks", {}), state.get("missed", {})):
+        try:
+            p = coc(f"/players/{q(t)}")
+        except Exception as e:
+            print(f"Player lookup skipped: {e}")
+            p = None
+        rec["name"], rec["role"] = m["name"], m.get("role", "member")
+        rec.setdefault("since", NOW.isoformat())
+        if not p:
+            continue
+        sig, old = activity_sig(p, m), rec.get("sig")
+        # a change of signal starts a fresh baseline but keeps the timer
+        if rec.get("v") == 4 and old:
+            if any(n > o for n, o in zip(sig, old)) or p.get("warPreference") != rec.get("pref"):
+                touch(rec, NOW)
+        rec.update(sig=sig, v=4, pref=p.get("warPreference"))
+
+    # raid weekend attacks prove they played that weekend
+    raid = coc(f"/clans/{q(CLAN_TAG)}/capitalraidseasons?limit=1")
+    for season in (raid or {}).get("items", [])[:1]:
+        for m in season.get("members", []) or []:
+            if m.get("attacks") and m["tag"] in act:
+                touch(act[m["tag"]], ts(season["startTime"]))
+
+    for store in (act, state.get("war_attacks", {}), state.get("star_wars", {}), state.get("missed", {})):
         for t in list(store):
             if t not in members:              # left or was kicked
                 del store[t]
+    post_leader_list(state, members)
 
-    # about once a day (GitHub runs the bot irregularly, so no fixed hour)
-    last = state.get("report_at")
-    due = not last or (NOW - datetime.datetime.fromisoformat(last)).total_seconds() > 20 * 3600
-    if not LEADER_HOOK or not (due or os.environ.get("FORCE_REPORT") == "true"):
+
+def post_leader_list(state, members):
+    if not LEADER_HOOK:
         return
-    kick = {}
-    for t, rec in act.items():
-        days = (NOW - datetime.datetime.fromisoformat(rec["since"])).total_seconds() / 86400
-        if days >= 7 and members[t].get("role", "member") in ("member", "admin"):
-            kick[t] = f"inactive {int(days)} days"
+
+    def kickable(t):                          # leader and co-leaders are exempt
+        return t in members and members[t].get("role", "member") in ("member", "admin")
+
+    reasons, weight = {}, {}
+    for t, rec in state.get("activity", {}).items():
+        days = int((NOW - when(rec["since"])).total_seconds() // 86400)
+        if days >= 7 and kickable(t):
+            reasons.setdefault(t, []).append(f"inactive {days} days")
+            weight[t] = 1000 + days
     for t, h in state.get("war_attacks", {}).items():
-        if len(h) == 2 and sum(h) <= 1 and members[t].get("role", "member") in ("member", "admin"):
-            why = f"{plural(sum(h), 'attack')} in last 2 wars"
-            kick[t] = kick[t] + ", " + why if t in kick else why
-    lines = [f"**{members[t]['name']}** \u2014 {why}" for t, why in
-             sorted(kick.items(), key=lambda x: members[x[0]]["name"].lower())]
-    embeds, fl = styled("Kick List", clip("\n".join(lines), 3500) if lines else "Nobody to kick today.",
-                        [], divider=False)
-    if state.get("report_msg"):
-        delete(LEADER_HOOK, state["report_msg"])
+        if len(h) == 2 and sum(h) <= 1 and kickable(t):
+            reasons.setdefault(t, []).append(f"{plural(sum(h), 'attack')} in last 2 wars")
+            weight[t] = weight.get(t, 0) + 100 - sum(h)
+    for t, h in state.get("star_wars", {}).items():
+        # "consistently 1 starring": no attack above 1 star across two wars
+        if len(h) == 2 and sum(n for n, _ in h) >= 2 and max(b for _, b in h) <= 1 and kickable(t):
+            reasons.setdefault(t, []).append("1 star or less on every attack, 2 wars")
+            weight[t] = weight.get(t, 0) + 50
+
+    name = lambda t: members[t]["name"].lower()
+    kick = [f"**{esc(members[t]['name'])}** \u2014 {', '.join(reasons[t])}"
+            for t in sorted(reasons, key=lambda t: (-weight[t], name(t)))]
+    bench = [esc(members[t]["name"]) for t in sorted(
+        (t for t in state.get("last_skipped", []) if t in members and t not in reasons), key=name)]
+
+    fields = [f("Leave out of next war", clip("\n".join(bench)), False)] if bench else []
+    desc = clip("\n".join(kick), 3500) if kick else "Nobody to kick today."
+    embeds, fl = styled("Kick List", desc, fields, divider=False)
+
+    digest = hashlib.sha1(json.dumps([desc, fields]).encode()).hexdigest()
+    last = state.get("report_at")
+    due = (not last or (NOW - when(last)).total_seconds() > 20 * 3600
+           or os.environ.get("FORCE_REPORT") == "true")
+    old_id = state.get("report_msg")
+    if not due:                               # same day: quietly keep it correct
+        if old_id and digest != state.get("report_digest"):
+            try:
+                edit(LEADER_HOOK, old_id, embeds, fl)
+                state["report_digest"] = digest
+                print("Updated kick list.")
+            except urllib.error.HTTPError:
+                pass
+        return
     state["report_msg"] = send(LEADER_HOOK, embeds, png=fl)
-    state["report_at"] = NOW.isoformat()
+    if old_id:
+        delete(LEADER_HOOK, old_id)
+    state.update(report_at=NOW.isoformat(), report_digest=digest)
     print("Posted kick list.")
 
 
@@ -968,14 +1073,12 @@ def main():
     REPOST = state.get("repost") != AVATAR_VERSION
     state["repost"] = AVATAR_VERSION
     clan = coc(f"/clans/{q(CLAN_TAG)}")
-    for job in (lambda: job_war(state, clan), lambda: job_members(state, clan),
+    for job in (lambda: job_war(state, clan), lambda: job_cwl(state), lambda: job_members(state, clan),
                 lambda: job_donations(state, clan), lambda: job_raid(state, clan),
                 lambda: job_activity(state, clan), lambda: job_news(state, clan), lambda: job_season(state, clan), lambda: job_mvp(state), lambda: job_bases(state),
                 lambda: job_avatar(state)):
         try:                                   # one broken feature never stops the others
             job()
-        except SystemExit:
-            raise
         except Exception as e:
             print(f"Job failed: {e!r}")
 
