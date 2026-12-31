@@ -909,8 +909,30 @@ def job_news(state, clan):
         lines.append(f"**{snap['streak']} war wins in a row**")
     if lines:
         emb, fl = styled("Clan News", "\n".join(lines), [])
-        send(WAR_HOOK, emb, png=fl)
+        msg = send(WAR_HOOK, emb, png=fl)
+        state.setdefault("news_msgs", []).append([msg, NOW.isoformat()])
         print("Posted clan news.")
+
+
+NEWS_DAYS = 7   # clan news posts are deleted after this long
+
+
+def job_news_cleanup(state):
+    """Take down clan news posts once they're a week old."""
+    keep = []
+    for msg, posted in state.get("news_msgs", []):
+        if NOW - when(posted) < datetime.timedelta(days=NEWS_DAYS):
+            keep.append([msg, posted])
+            continue
+        try:
+            http(f"{WAR_HOOK}/messages/{msg}", "DELETE")
+            print("Deleted old clan news.")
+        except urllib.error.HTTPError as e:
+            if e.code != 404:                 # 404 = someone already deleted it
+                keep.append([msg, posted])    # try again next run
+        except Exception:
+            keep.append([msg, posted])
+    state["news_msgs"] = keep
 
 
 # ================================================================ leader report
@@ -1066,7 +1088,8 @@ def main():
     clan = coc(f"/clans/{q(CLAN_TAG)}")
     for job in (lambda: job_war(state, clan), lambda: job_cwl(state), lambda: job_members(state, clan),
                 lambda: job_donations(state, clan), lambda: job_raid(state, clan),
-                lambda: job_activity(state, clan), lambda: job_news(state, clan), lambda: job_season(state, clan), lambda: job_bases(state),
+                lambda: job_activity(state, clan), lambda: job_news(state, clan),
+                lambda: job_news_cleanup(state), lambda: job_season(state, clan), lambda: job_bases(state),
                 lambda: job_avatar(state)):
         try:                                   # one broken feature never stops the others
             job()

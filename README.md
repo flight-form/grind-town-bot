@@ -1,7 +1,7 @@
 # Grind Town Bot
 Runs every ~10 minutes on GitHub Actions and posts to the Grind Town Discord:
 - Live war card (regular wars + CWL), turning into a recap when the war ends
-- Raid Weekend card and clan news
+- Raid Weekend card and clan news (news posts are deleted after a week)
 - Sunday: donation leaderboard, monthly season recap
 - Member join/leave log (optional `LOG_WEBHOOK` secret)
 - Leaders (optional `LEADER_WEBHOOK` secret):
