@@ -235,15 +235,14 @@ def title_banner(side, text):
         return None
 
 
-def styled(title, desc, fields, banner=None, meter=None, foot="", color=None, divider=True):
+def styled(title, desc, fields, banner=None, meter=None, foot="", color=None):
     """House-style card. With a banner: top box (title + banner) and bottom box
     (stats + meter). Without one: a single box. Returns (embeds, files)."""
     color = GREEN if color is None else color
     files = []
     body = {"color": color, "fields": fields, "footer": footer(foot), "timestamp": NOW.isoformat()}
-    if meter or divider:
-        body["image"] = {"url": "attachment://meter.png"} if meter else DIVIDER
-    if meter:
+    if meter:                                # the bar only ever shows real progress
+        body["image"] = {"url": "attachment://meter.png"}
         files.append(("meter.png", meter))
     if not banner:
         body["title"] = title
@@ -397,7 +396,6 @@ def header(war, is_cwl):
     }
 
 
-DIVIDER = {"url": "https://raw.githubusercontent.com/flight-form/grind-town-bot/main/divider.png"}
 
 
 def f(name, value, inline=True):
@@ -431,7 +429,6 @@ def prep_embeds(war, is_cwl):
             f("Matchup", f"{size} v {size}"),
             f("Attacks each", per_member(war)),
         ],
-        "image": DIVIDER,
         "footer": footer("prep day"),
         "timestamp": NOW.isoformat(),
     })
@@ -467,7 +464,6 @@ def battle_embeds(war, is_cwl):
             f("Triples", trip),
             f("Waiting on", plural(waiting, "member") if waiting else "Nobody"),
         ],
-        "image": DIVIDER,
         "footer": footer("battle day"),
         "timestamp": NOW.isoformat(),
     })
@@ -501,7 +497,6 @@ def result_embeds(war, is_cwl, clan=None):
             f("Missed hits", missed),
             f("Record", rec),
         ],
-        "image": DIVIDER,
         "footer": footer("final"),
         "timestamp": NOW.isoformat(),
     })
@@ -676,7 +671,7 @@ def check_new_members(clan, joined_tags):
                        + (f", only {ws} war stars" if green else ""))
     if low:
         emb, fl = styled("Check these new members", f"Rushed, few war stars, or below league {MIN_LEAGUE}.",
-                         [f(plural(len(low), "member"), clip("\n".join(low)), False)], divider=False)
+                         [f(plural(len(low), "member"), clip("\n".join(low)), False)])
         send(LEADER_HOOK, emb, png=fl)
         print("Posted new member check.")
 
@@ -732,7 +727,7 @@ def job_donations(state, clan):
               f("Donors", f"{sum(1 for m in members if m.get('donations', 0) > 0)} / {len(members)}"),
               f("Top donors", "\n".join(lines), False)]
     emb, fl = styled("Weekly Donations", "", fields,
-                     meter=split_meter(total, max(total, last)) if last else None, foot="resets Monday")
+                     foot="resets Monday")
     send(DONO_HOOK, emb, png=fl)
     state["dono_last_total"] = total
     state["dono_week"] = week
@@ -876,7 +871,7 @@ def job_season(state, clan):
         f("Members", f"{len(members)} / 50"),
         f("Capital gold", f"{sea.get('capital', 0):,}"),
         f("Raid weekends", sea.get("raids", 0)),
-    ], meter=split_meter(w, w + l + t) if (w + l + t) else None, foot="season recap")
+    ], foot="season recap")
     send(WAR_HOOK, emb, png=fl)
     state["season_posted"] = month_id
     state["season"] = {"wins": rec[0], "losses": rec[1], "ties": rec[2], "capital": 0, "raids": 0,
@@ -1024,7 +1019,7 @@ def post_leader_list(state, members):
 
     fields = [f("Leave out of next war", clip("\n".join(bench)), False)] if bench else []
     desc = clip("\n".join(kick), 3500) if kick else "Nobody to kick today."
-    embeds, fl = styled("Kick List", desc, fields, divider=False)
+    embeds, fl = styled("Kick List", desc, fields)
 
     digest = hashlib.sha1(json.dumps([desc, fields]).encode()).hexdigest()
     last = state.get("report_at")
