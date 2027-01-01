@@ -569,6 +569,9 @@ def record_war(state, war, is_cwl):
     """Activity from attacks, and (once per finished war) the stats the lists use."""
     act = state.setdefault("activity", {})
     ended = war["state"] == "warEnded"
+    # who's in the latest war and how many attacks they've used so far
+    state["war_now"] = {"key": war_key(war), "stage": war["state"], "end": war.get("endTime"),
+                        "used": {m["tag"]: len(m.get("attacks") or []) for m in war["clan"].get("members", [])}}
     for m in war["clan"].get("members", []):
         if m.get("attacks"):
             touch(act.setdefault(m["tag"], {}), ts(war["endTime"]) if ended else NOW)
